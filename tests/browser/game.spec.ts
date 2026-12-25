@@ -209,6 +209,7 @@ test("legal markers, bot strengths, undo, keyboard, restore and restart cancella
   await page.getByRole("button", { name: "Börja spela" }).click();
   await page.waitForTimeout(1400);
   await expect(page.locator(".move-row")).toHaveCount(0);
+  await expect(page.locator(".empty-history p")).toHaveText(/börjar\s+med/);
   await expect(page.locator("#status")).toHaveText("Din tur");
   await page.screenshot({
     path: `evidence/${process.env.LIVE_URL ? "live-" : process.env.PAGES_BUILD ? "pages-" : ""}${info.project.name}.png`,

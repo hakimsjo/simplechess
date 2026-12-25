@@ -284,7 +284,7 @@ function render() {
         (_, i) =>
           `<div class="move-row"><span>${i + 1}.</span><span>${history[i * 2]}</span><span>${history[i * 2 + 1] ?? "·"}</span></div>`,
       ).join("")
-    : '<div class="empty-history"><span>♙</span><p>Varje parti börjar<br>med ett första drag.</p></div>';
+    : '<div class="empty-history"><span>♙</span><p>Varje parti börjar <br>med ett första drag.</p></div>';
   $("history").scrollTop = $("history").scrollHeight;
   $("notice").textContent = storageFailed
     ? "Webbläsaren kan inte spara partiet. Håll fliken öppen."
