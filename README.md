@@ -20,6 +20,8 @@ npm run preview
 
 Öppna **http://localhost:4175**. Port 3300 används inte. `preview` lyssnar på nätverket; för den här iMacen är adressen **http://192.168.86.52:4175** (kan ändras). Den adressen fungerar för vanligt spel på samma nätverk, men **HTTP på en LAN-IP är inte en säker PWA-origin**: service worker, installation och offline kräver HTTPS med ett betrott certifikat. `localhost` är undantaget och fungerar på datorn. Mobilens localhost pekar på mobilen själv. Använd en privat HTTPS-origin eller lokalt betrott HTTPS för PWA på telefon; inget är publicerat av detta projekt.
 
+En lokal förhandsvisning har lämnats igång på denna iMac som en tillfällig launchctl-process, oberoende av agentterminalen. Stoppa den med `launchctl remove se.systembydesign.simplechess-preview` innan du själv startar `npm run preview` på samma port. Den startas inte automatiskt vid nästa inloggning. Loggar: `/tmp/simplechess-preview.log` och `/tmp/simplechess-preview-error.log`.
+
 ## Spela
 
 - Tryck/klicka på en egen pjäs och sedan en markerad ruta. Prickar visar drag och ringar slag. Valt fält, senaste draget och schackad kung markeras separat.
