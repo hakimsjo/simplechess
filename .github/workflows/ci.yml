@@ -15,6 +15,12 @@ jobs:
       - run: npm run build
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e
+      - run: npm run build
+        env:
+          PAGES_BUILD: 'true'
+      - run: npm run test:e2e
+        env:
+          PAGES_BUILD: 'true'
       - uses: actions/upload-artifact@v4
         if: always()
         with:

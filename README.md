@@ -1,5 +1,23 @@
 # Simplechess
 
+## GitHub Pages (förberett, inte publicerat)
+
+Avsedd adress är `https://hakimsjo.github.io/simplechess/`. Källkodsrepot förblir privat, men ett Pages-spel från ett privat personligt repo blir **offentligt tillgängligt**, inklusive nedladdningsbara JavaScript-filer och bilder. Det är ingen åtkomstskyddad spelsida. [GitHubs dokumentation](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site) beskriver detta och planvillkoren.
+
+Aktuellt hinder, verifierat med autentiserad GitHub API 2026-12-25: `POST /repos/hakimsjo/simplechess/pages` med `build_type=workflow` ger **HTTP 422** och `Your current plan does not support GitHub Pages for this repository.` Ingen sida skapades, ingen plan/betalning ändrades och repot är fortfarande privat. `GET` gav dessförinnan 404 eftersom Pages inte är aktiverat.
+
+PR 1 ska förbli öppen tills ägaren beslutat om offentlig spelåtkomst och sammanslagning. Pages kräver att ägaren redan har en berättigad plan för privata repos; ingen planändring görs av projektet. Om det hindret senare löses: välj Settings → Pages → GitHub Actions, godkänn offentlig spelåtkomst, granska/merga PR 1, och låt `Deploy Pages` köra på `main` (eller starta manuellt från `main`). Workflow publicerar aldrig från PR eller annan branch, ger endast deploy-jobbet `pages: write`/`id-token: write` och kör bygget samt webbläsartester före uppladdning. Inget har mergats eller publicerats.
+
+Verifiera Pages-bygget separat från lokal root-preview:
+
+```sh
+PAGES_BUILD=true npm run build
+PAGES_BUILD=true npm run test:e2e
+PAGES_BUILD=true npm run preview -- --port 4176
+```
+
+Öppna `http://localhost:4176/simplechess/`. Pages-bygget går till `dist-pages`, vanligt bygge till `dist`; pågående root-preview på 4175 påverkas inte. CI verifierar båda. Manifest, ikoner, varumärkeslänk, service-worker-scope och navigation fallback följer samma bas; boten är lokalt bundlad även här. HTTPS på den framtida GitHub-adressen skulle möjliggöra installation och offline efter första lyckade besöket. Den lokala lagringen delas inte mellan localhost och GitHub-origin, så ett lokalt parti flyttas inte automatiskt dit.
+
 Ett lugnt, svenskt schackspel för en spelare på mobil och dator. TypeScript, Vite och chess.js; ingen server, inloggning, musik, CDN eller extern font behövs. Alla pjäser och ikoner är lokala SVG/PNG.
 
 ## Kör lokalt

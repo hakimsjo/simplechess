@@ -23,7 +23,7 @@ let selected: Square | null = null,
   botFailed = false;
 let sprites = new Map<string, HTMLElement>();
 document.querySelector("#app")!.innerHTML = `
- <header class="topbar"><a class="brand" href="/" aria-label="Simplechess, startsida"><span class="brand-icon">♞</span> simplechess<span class="brand-dot">.</span></a><span class="topnote">En stund för nästa drag.</span><span id="connection" class="connection">Lokalt spel</span></header>
+ <header class="topbar"><a class="brand" href="${import.meta.env.BASE_URL}" aria-label="Simplechess, startsida"><span class="brand-icon">♞</span> simplechess<span class="brand-dot">.</span></a><span class="topnote">En stund för nästa drag.</span><span id="connection" class="connection">Lokalt spel</span></header>
  <main><section class="intro"><span class="eyebrow">DITT DRAG. DIN TAKT.</span><h1>En stund schack.</h1><p>En enkel utmaning. Ett nytt perspektiv.</p></section>
  <div class="game-layout"><section class="play-area" aria-label="Schackparti"><div class="playerline"><span class="avatar bot">✦</span><div><strong>Din motspelare</strong><small id="bot-level"></small></div><span class="player-tag" id="bot-color"></span></div>
  <div class="board-frame"><div id="board" role="group" aria-label="Schackbräde. Välj pjäs och sedan destination. Piltangenter flyttar fokus, Enter väljer."></div><div id="pieces" aria-hidden="true"></div></div>

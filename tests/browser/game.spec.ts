@@ -1,10 +1,34 @@
 import { test, expect } from "@playwright/test";
+test("manifest, assets, home link and service worker stay within build base", async ({
+  page,
+}) => {
+  const base = process.env.PAGES_BUILD ? "/simplechess/" : "/";
+  await page.goto("./");
+  await expect(page.locator(".brand")).toHaveAttribute("href", base);
+  const manifestURL = await page
+    .locator('link[rel="manifest"]')
+    .getAttribute("href");
+  expect(manifestURL).toBe(`${base}manifest.webmanifest`);
+  const manifest = await (await page.request.get(manifestURL!)).json();
+  expect(manifest.start_url).toBe(base);
+  expect(manifest.scope).toBe(base);
+  for (const icon of manifest.icons) {
+    expect(icon.src.startsWith(base)).toBe(true);
+    expect((await page.request.get(icon.src)).ok()).toBe(true);
+  }
+  const scope = await page.evaluate(
+    async () => (await navigator.serviceWorker.ready).scope,
+  );
+  expect(new URL(scope).pathname).toBe(base);
+  await page.locator(".brand").click();
+  await expect(page).toHaveURL(new RegExp(`${base}$`));
+});
 test("legal markers, bot strengths, undo, keyboard, restore and restart cancellation", async ({
   page,
 }, info) => {
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
-  await page.goto("/");
+  await page.goto("./");
   await page.locator('[data-square="e2"]').click();
   await expect(page.locator(".legal")).toHaveCount(2);
   await expect(page.locator('[data-square="e4"]')).toHaveClass(/legal/);
@@ -44,7 +68,7 @@ test("legal markers, bot strengths, undo, keyboard, restore and restart cancella
   await expect(page.locator(".move-row")).toHaveCount(0);
   await expect(page.locator("#status")).toHaveText("Din tur");
   await page.screenshot({
-    path: `evidence/${info.project.name}.png`,
+    path: `evidence/${process.env.PAGES_BUILD ? "pages-" : ""}${info.project.name}.png`,
     fullPage: true,
   });
   expect(errors).toEqual([]);
@@ -58,7 +82,7 @@ test("production service worker controls offline reload and bot play", async ({
   page,
   context,
 }) => {
-  await page.goto("/");
+  await page.goto("./");
   await page.evaluate(async () => {
     await navigator.serviceWorker.ready;
   });
@@ -84,7 +108,7 @@ test("production service worker controls offline reload and bot play", async ({
 test("capture markers, promotion choice and checkmate restoration", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("./");
   const seed = async (pgn: string) => {
     await page.evaluate(
       (pgn) =>

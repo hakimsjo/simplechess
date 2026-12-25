@@ -1,17 +1,19 @@
 import { defineConfig } from "@playwright/test";
+const pages = process.env.PAGES_BUILD === "true";
+const origin = pages ? "http://localhost:4176" : "http://localhost:4175";
 export default defineConfig({
   testDir: "./tests/browser",
   fullyParallel: false,
   use: {
-    baseURL: "http://localhost:4175",
+    baseURL: `${origin}${pages ? "/simplechess/" : "/"}`,
     screenshot: "only-on-failure",
     launchOptions: process.env.CHROME_PATH
       ? { executablePath: process.env.CHROME_PATH }
       : {},
   },
   webServer: {
-    command: "npm run preview",
-    url: "http://localhost:4175",
+    command: pages ? "vite preview --port 4176" : "npm run preview",
+    url: `${origin}${pages ? "/simplechess/" : "/"}`,
     reuseExistingServer: !process.env.CI,
   },
   projects: [
