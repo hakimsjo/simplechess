@@ -4,11 +4,11 @@
 
 **https://hakimsjo.github.io/simplechess/** – offentlig HTTPS-PWA med offlinefunktion efter första inläsningen. Ägaren godkände att repot blev offentligt 2026-12-25; både kod och spel är nu offentliga. Inga betalplaner har ändrats. Före synlighetsändringen granskades alla 38 historiska filobjekt för hemlighetsmönster och filinnehållet för orelaterade privata uppgifter; inget sådant hittades.
 
-Publiceringen använder `gh-pages` från verifierad källcommit **62cdbfed4b5233f1a226551a10b3af1eb015c5fa**, med byggcommit **a96a7da0a3c3f5d880def3d293631e90df9ffa1c**. [source.json](https://hakimsjo.github.io/simplechess/source.json) visar källan. PR 1 är fortfarande öppen och har inte mergats; senare dokumentations-/teständringar i PR ingår inte i det publicerade spelbygget.
+Publiceringen använder `gh-pages` från verifierad källcommit **7af873972a2df25b34804fb133f54ccadb931bcd**, med byggcommit **c64ef8070a9d9335619c6266a64867a36f714348**. [source.json](https://hakimsjo.github.io/simplechess/source.json) visar källan. Senare dokumentations-/teständringar ingår inte i det publicerade spelbygget; en merge till `main` ändrar inte den live-sidan.
 
-Pages är inställt på branch `gh-pages`, katalog `/`, med HTTPS. För att uppdatera utan merge: välj en ren, granskad källcommit, kör tester samt `PAGES_BUILD=true npm run build`, klona `gh-pages` till en separat temporär katalog, kopiera `dist-pages/` dit, behåll `.nojekyll`, uppdatera `source.json` med exakt käll-SHA, committa och pusha `gh-pages`. Behåll äldre hashade assets för redan öppna flikar. GitHubs Pages-byggjobb publicerar sedan branchen; verifiera HTTPS, online/offline och `source.json` efteråt. Detta påverkar inte `main` eller PR 1.
+Pages är inställt på branch `gh-pages`, katalog `/`, med HTTPS. För att uppdatera (ingen automatisk deploy från `main`; Pages är i läget "Deploy from a branch"): välj en ren, granskad källcommit, kör tester samt `PAGES_BUILD=true npm run build`, klona `gh-pages` till en separat temporär katalog, kopiera `dist-pages/` dit, behåll `.nojekyll`, uppdatera `source.json` med exakt käll-SHA, committa och pusha `gh-pages`. Behåll äldre hashade assets för redan öppna flikar. GitHubs Pages-byggjobb publicerar sedan branchen; verifiera HTTPS, online/offline och `source.json` efteråt. Detta påverkar inte `main`.
 
-Efter en framtida ägargodkänd merge kan Settings → Pages → Source ändras till **GitHub Actions**. Då publicerar befintligt `Deploy Pages` endast från `main` push/manuell start och kör bygg-/webbläsartester före deploy; PR-event och andra brancher kan inte publicera. Byt inte källa förrän arbetsflödet finns på `main`.
+Efter merge körs endast arbetsflödet `Verify` (test och båda byggen) på `main`; det publicerar inget. Ett tidigare `Deploy Pages`-arbetsflöde togs bort eftersom `actions/deploy-pages` kräver Pages-källan GitHub Actions och skulle ge rött på `main`. Vill ägaren senare byta källa måste ett deploy-arbetsflöde återinföras samtidigt.
 
 Verifiera Pages-bygget separat från lokal root-preview:
 
@@ -20,7 +20,7 @@ PAGES_BUILD=true npm run preview -- --port 4176
 
 Öppna `http://localhost:4176/simplechess/`. Pages-bygget går till `dist-pages`, vanligt bygge till `dist`; pågående root-preview på 4175 påverkas inte. CI verifierar båda. Manifest, ikoner, varumärkeslänk, service-worker-scope och navigation fallback följer samma bas; boten är lokalt bundlad även här. HTTPS på GitHub-adressen möjliggör installation och offline efter första lyckade besöket. Den lokala lagringen delas inte mellan localhost och GitHub-origin, så ett lokalt parti flyttas inte automatiskt dit.
 
-Live-test utan lokal server: `LIVE_URL=https://hakimsjo.github.io/simplechess/ DEPLOYED_SOURCE_SHA=62cdbfed4b5233f1a226551a10b3af1eb015c5fa npm run test:e2e`. Lägg vid behov till `CHROME_PATH` enligt instruktionen längre ned. Åtta tester på den publika sidan har passerat på dator och mobil, inklusive HTTPS, service-worker-kontroll, offline-omladdning och botdrag. Skärmbilder: `evidence/live-desktop.png` och `evidence/live-phone.png`.
+Live-test utan lokal server: `LIVE_URL=https://hakimsjo.github.io/simplechess/ DEPLOYED_SOURCE_SHA=7af873972a2df25b34804fb133f54ccadb931bcd npm run test:e2e`. Lägg vid behov till `CHROME_PATH` enligt instruktionen längre ned. Tolv tester (6 på dator, 6 på mobil) mot den publika sidan på källa 7af8739 passerade på dator och mobil, inklusive HTTPS, service-worker-kontroll, offline-omladdning och botdrag. Skärmbilder: `evidence/live-desktop.png` och `evidence/live-phone.png`.
 
 Ett lugnt, svenskt schackspel för en spelare på mobil och dator. TypeScript, Vite och chess.js; ingen server, inloggning, musik, CDN eller extern font behövs. Alla pjäser och ikoner är lokala SVG/PNG.
 
@@ -70,6 +70,8 @@ Sökningen körs i en separat Vite-bundlad module worker. Vid avbrott termineras
 Lugnare tempo: pjäsrörelser och slag tar **500 ms**. Botens tur är synlig minst **750 ms**, räknat från turens start, så att ditt drag hinner landa före botens rörelse. Redan långsamma sökningar får ingen extra väntan. Med reducerad rörelse stängs både animation och minimipaus av. Ångra/nytt parti avbryter även ett färdigt botsvar som väntar på visning; sökningens watchdog stoppas när svaret är klart.
 
 Ljust/mörkt läge följer systemets `prefers-color-scheme` och byts direkt utan omladdning eller separat inställning. Bräde, dialoger, historik och markeringar har en samordnad mörk färgskala. `color-scheme` styr även inbyggda kontroller; webbläsarens temafärg följer systemet där mediaanpassade `theme-color` stöds. PWA-manifestets startfärg är en gemensam grön reservfärg.
+
+Mörka skärmbilder: `evidence/live-dark-desktop.png` och `evidence/live-dark-phone.png`. Om en tidigare installerad version visas: välj **Uppdatering klar · spara och ladda om** när knappen kommer, eller stäng och öppna appen igen online. Det sparade partiet återställs.
 
 ## PWA, installation och uppdateringar
 
