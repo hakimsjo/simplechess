@@ -1,12 +1,14 @@
 # Simplechess
 
-## GitHub Pages (förberett, inte publicerat)
+## Spela på webben
 
-Avsedd adress är `https://hakimsjo.github.io/simplechess/`. Källkodsrepot förblir privat, men ett Pages-spel från ett privat personligt repo blir **offentligt tillgängligt**, inklusive nedladdningsbara JavaScript-filer och bilder. Det är ingen åtkomstskyddad spelsida. [GitHubs dokumentation](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site) beskriver detta och planvillkoren.
+**https://hakimsjo.github.io/simplechess/** – offentlig HTTPS-PWA med offlinefunktion efter första inläsningen. Ägaren godkände att repot blev offentligt 2026-12-25; både kod och spel är nu offentliga. Inga betalplaner har ändrats. Före synlighetsändringen granskades alla 38 historiska filobjekt för hemlighetsmönster och filinnehållet för orelaterade privata uppgifter; inget sådant hittades.
 
-Aktuellt hinder, verifierat med autentiserad GitHub API 2026-12-25: `POST /repos/hakimsjo/simplechess/pages` med `build_type=workflow` ger **HTTP 422** och `Your current plan does not support GitHub Pages for this repository.` Ingen sida skapades, ingen plan/betalning ändrades och repot är fortfarande privat. `GET` gav dessförinnan 404 eftersom Pages inte är aktiverat.
+Publiceringen använder `gh-pages` från verifierad källcommit **62cdbfed4b5233f1a226551a10b3af1eb015c5fa**, med byggcommit **a96a7da0a3c3f5d880def3d293631e90df9ffa1c**. [source.json](https://hakimsjo.github.io/simplechess/source.json) visar källan. PR 1 är fortfarande öppen och har inte mergats; senare dokumentations-/teständringar i PR ingår inte i det publicerade spelbygget.
 
-PR 1 ska förbli öppen tills ägaren beslutat om offentlig spelåtkomst och sammanslagning. Pages kräver att ägaren redan har en berättigad plan för privata repos; ingen planändring görs av projektet. Om det hindret senare löses: välj Settings → Pages → GitHub Actions, godkänn offentlig spelåtkomst, granska/merga PR 1, och låt `Deploy Pages` köra på `main` (eller starta manuellt från `main`). Workflow publicerar aldrig från PR eller annan branch, ger endast deploy-jobbet `pages: write`/`id-token: write` och kör bygget samt webbläsartester före uppladdning. Inget har mergats eller publicerats.
+Pages är inställt på branch `gh-pages`, katalog `/`, med HTTPS. För att uppdatera utan merge: välj en ren, granskad källcommit, kör tester samt `PAGES_BUILD=true npm run build`, klona `gh-pages` till en separat temporär katalog, kopiera `dist-pages/` dit, behåll `.nojekyll`, uppdatera `source.json` med exakt käll-SHA, committa och pusha `gh-pages`. Behåll äldre hashade assets för redan öppna flikar. GitHubs Pages-byggjobb publicerar sedan branchen; verifiera HTTPS, online/offline och `source.json` efteråt. Detta påverkar inte `main` eller PR 1.
+
+Efter en framtida ägargodkänd merge kan Settings → Pages → Source ändras till **GitHub Actions**. Då publicerar befintligt `Deploy Pages` endast från `main` push/manuell start och kör bygg-/webbläsartester före deploy; PR-event och andra brancher kan inte publicera. Byt inte källa förrän arbetsflödet finns på `main`.
 
 Verifiera Pages-bygget separat från lokal root-preview:
 
@@ -16,7 +18,9 @@ PAGES_BUILD=true npm run test:e2e
 PAGES_BUILD=true npm run preview -- --port 4176
 ```
 
-Öppna `http://localhost:4176/simplechess/`. Pages-bygget går till `dist-pages`, vanligt bygge till `dist`; pågående root-preview på 4175 påverkas inte. CI verifierar båda. Manifest, ikoner, varumärkeslänk, service-worker-scope och navigation fallback följer samma bas; boten är lokalt bundlad även här. HTTPS på den framtida GitHub-adressen skulle möjliggöra installation och offline efter första lyckade besöket. Den lokala lagringen delas inte mellan localhost och GitHub-origin, så ett lokalt parti flyttas inte automatiskt dit.
+Öppna `http://localhost:4176/simplechess/`. Pages-bygget går till `dist-pages`, vanligt bygge till `dist`; pågående root-preview på 4175 påverkas inte. CI verifierar båda. Manifest, ikoner, varumärkeslänk, service-worker-scope och navigation fallback följer samma bas; boten är lokalt bundlad även här. HTTPS på GitHub-adressen möjliggör installation och offline efter första lyckade besöket. Den lokala lagringen delas inte mellan localhost och GitHub-origin, så ett lokalt parti flyttas inte automatiskt dit.
+
+Live-test utan lokal server: `LIVE_URL=https://hakimsjo.github.io/simplechess/ DEPLOYED_SOURCE_SHA=62cdbfed4b5233f1a226551a10b3af1eb015c5fa npm run test:e2e`. Lägg vid behov till `CHROME_PATH` enligt instruktionen längre ned. Åtta tester på den publika sidan har passerat på dator och mobil, inklusive HTTPS, service-worker-kontroll, offline-omladdning och botdrag. Skärmbilder: `evidence/live-desktop.png` och `evidence/live-phone.png`.
 
 Ett lugnt, svenskt schackspel för en spelare på mobil och dator. TypeScript, Vite och chess.js; ingen server, inloggning, musik, CDN eller extern font behövs. Alla pjäser och ikoner är lokala SVG/PNG.
 
@@ -36,7 +40,7 @@ npm run build
 npm run preview
 ```
 
-Öppna **http://localhost:4175**. Port 3300 används inte. `preview` lyssnar på nätverket; för den här iMacen är adressen **http://192.168.86.52:4175** (kan ändras). Den adressen fungerar för vanligt spel på samma nätverk, men **HTTP på en LAN-IP är inte en säker PWA-origin**: service worker, installation och offline kräver HTTPS med ett betrott certifikat. `localhost` är undantaget och fungerar på datorn. Mobilens localhost pekar på mobilen själv. Använd en privat HTTPS-origin eller lokalt betrott HTTPS för PWA på telefon; inget är publicerat av detta projekt.
+Öppna **http://localhost:4175**. Port 3300 används inte. `preview` lyssnar på nätverket; för den här iMacen är adressen **http://192.168.86.52:4175** (kan ändras). Den adressen fungerar för vanligt spel på samma nätverk, men **HTTP på en LAN-IP är inte en säker PWA-origin**: service worker, installation och offline kräver HTTPS med ett betrott certifikat. `localhost` är undantaget och fungerar på datorn. Mobilens localhost pekar på mobilen själv. Använd en privat HTTPS-origin eller lokalt betrott HTTPS för PWA på telefon.
 
 En lokal förhandsvisning har lämnats igång på denna iMac som en tillfällig launchctl-process, oberoende av agentterminalen. Stoppa den med `launchctl remove se.systembydesign.simplechess-preview` innan du själv startar `npm run preview` på samma port. Den startas inte automatiskt vid nästa inloggning. Loggar: `/tmp/simplechess-preview.log` och `/tmp/simplechess-preview-error.log`.
 

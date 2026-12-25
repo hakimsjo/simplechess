@@ -1,5 +1,19 @@
 # Verification · 2026-12-25
 
+## Live public deployment
+
+- Owner explicitly approved public repository and game publication. Before changing visibility, reviewed tracked file inventory and all-history paths; scanned all 38 historic file blobs for private keys, common GitHub/cloud/API credentials and secret assignment patterns without printing matched values. No secret-pattern hits or unrelated private documents were found. No automated scan guarantees detection of every possible secret.
+- Repository is now **PUBLIC**, no billing changes, PR 1 stays **OPEN** and unmerged.
+- Live URL: **https://hakimsjo.github.io/simplechess/**, HTTP 200, HTTPS enforced.
+- Exact deployed source: **62cdbfed4b5233f1a226551a10b3af1eb015c5fa**. Dedicated `gh-pages` build commit: **a96a7da0a3c3f5d880def3d293631e90df9ffa1c**. Live `source.json` matches the source SHA. Later documentation/test changes do not change the deployed app bundle.
+- Pages source is branch `gh-pages`, path `/`, build type `legacy`. GitHub Pages build **built**, no error; [Pages build and deployment run](https://github.com/hakimsjo/simplechess/actions/runs/51803792616) **SUCCESS**.
+- Actual live-site browser verification: **8/8 PASS, 21.5 s**, installed Google Chrome, desktop 1360×1000 and mobile/touch 390×844. Verified HTTPS secure context; correct manifest, accessible icons, home link and worker scope; SVG pieces rendered; legal markers; all bot strengths; restart cancellation; undo/restore; captures/promotion/checkmate. Actual network-offline context reloaded the live document under active service-worker control, played d4 and received a bot move on both viewports. No page errors in gameplay checks.
+- Live screenshots: `live-desktop.png`, `live-phone.png`. Root local preview still returns HTTP 200 on port 4175; Echoes/3300 was not touched.
+- Reproduce live checks: `LIVE_URL=https://hakimsjo.github.io/simplechess/ DEPLOYED_SOURCE_SHA=62cdbfed4b5233f1a226551a10b3af1eb015c5fa CHROME_PATH='/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' npm run test:e2e`.
+- Remaining limitations: physical iPhone/Safari install and screen-reader audit not performed; bot has no rated Elo; offline cache depends on browser storage retention. Initial installation requires online access.
+
+The sections below record earlier stages; their private-repository/plan-block/publication statements are historical and superseded by this live deployment.
+
 ## GitHub Pages follow-up
 
 - `PAGES_BUILD=true npm run build`: PASS, separate `dist-pages` output, 17 precache entries, 138.37 KiB. Root build still passes and stays in `dist`.

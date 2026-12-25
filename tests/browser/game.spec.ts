@@ -2,8 +2,18 @@ import { test, expect } from "@playwright/test";
 test("manifest, assets, home link and service worker stay within build base", async ({
   page,
 }) => {
-  const base = process.env.PAGES_BUILD ? "/simplechess/" : "/";
+  const base = process.env.LIVE_URL
+    ? new URL(process.env.LIVE_URL).pathname
+    : process.env.PAGES_BUILD
+      ? "/simplechess/"
+      : "/";
   await page.goto("./");
+  expect(await page.evaluate(() => window.isSecureContext)).toBe(true);
+  if (process.env.LIVE_URL) {
+    expect(new URL(page.url()).protocol).toBe("https:");
+    const source = await (await page.request.get("./source.json")).json();
+    expect(source.source_sha).toBe(process.env.DEPLOYED_SOURCE_SHA);
+  }
   await expect(page.locator(".brand")).toHaveAttribute("href", base);
   const manifestURL = await page
     .locator('link[rel="manifest"]')
@@ -68,7 +78,7 @@ test("legal markers, bot strengths, undo, keyboard, restore and restart cancella
   await expect(page.locator(".move-row")).toHaveCount(0);
   await expect(page.locator("#status")).toHaveText("Din tur");
   await page.screenshot({
-    path: `evidence/${process.env.PAGES_BUILD ? "pages-" : ""}${info.project.name}.png`,
+    path: `evidence/${process.env.LIVE_URL ? "live-" : process.env.PAGES_BUILD ? "pages-" : ""}${info.project.name}.png`,
     fullPage: true,
   });
   expect(errors).toEqual([]);
