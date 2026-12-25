@@ -69,6 +69,8 @@ Sökningen körs i en separat Vite-bundlad module worker. Vid avbrott termineras
 
 Lugnare tempo: pjäsrörelser och slag tar **500 ms**. Botens tur är synlig minst **750 ms**, räknat från turens start, så att ditt drag hinner landa före botens rörelse. Redan långsamma sökningar får ingen extra väntan. Med reducerad rörelse stängs både animation och minimipaus av. Ångra/nytt parti avbryter även ett färdigt botsvar som väntar på visning; sökningens watchdog stoppas när svaret är klart.
 
+Ljust/mörkt läge följer systemets `prefers-color-scheme` och byts direkt utan omladdning eller separat inställning. Bräde, dialoger, historik och markeringar har en samordnad mörk färgskala. `color-scheme` styr även inbyggda kontroller; webbläsarens temafärg följer systemet där mediaanpassade `theme-color` stöds. PWA-manifestets startfärg är en gemensam grön reservfärg.
+
 ## PWA, installation och uppdateringar
 
 Bygget genererar manifest och Workbox-service-worker. HTML, CSS, JS, botworker, manifest och alla ikoner förhandslagras; inga nätverksanrop behövs för att spela efter första lyckade onlineinläsningen. Vänta på **Redo för offline** innan du kopplar från nätet. Första service-worker-installationen kräver anslutning och säker origin.

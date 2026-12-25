@@ -1,4 +1,46 @@
 import { test, expect } from "@playwright/test";
+test("system theme changes live and dark board remains playable", async ({
+  page,
+}, info) => {
+  await page.emulateMedia({ colorScheme: "light" });
+  await page.goto("./");
+  const background = () =>
+    page.evaluate(
+      () => getComputedStyle(document.documentElement).backgroundColor,
+    );
+  expect(await background()).toBe("rgb(245, 242, 234)");
+  await page.emulateMedia({ colorScheme: "dark" });
+  expect(await background()).toBe("rgb(20, 37, 31)");
+  expect(
+    await page.evaluate(
+      () =>
+        Array.from(
+          document.querySelectorAll<HTMLMetaElement>(
+            'meta[name="theme-color"]',
+          ),
+        ).find((n) => matchMedia(n.media).matches)?.content,
+    ),
+  ).toBe("#14251f");
+  await page.locator('[data-square="e2"]').click();
+  await expect(page.locator(".legal")).toHaveCount(2);
+  await page.screenshot({
+    path: `evidence/${process.env.LIVE_URL ? "live-" : process.env.PAGES_BUILD ? "pages-" : ""}dark-${info.project.name}.png`,
+    fullPage: true,
+  });
+  await page.locator('[data-square="e4"]').click();
+  await expect(page.locator(".move-row").first()).not.toContainText("·");
+  await expect(page.locator(".last")).toHaveCount(2);
+  await page.getByRole("button", { name: /Nytt parti/ }).click();
+  expect(
+    await page
+      .locator("dialog[open]")
+      .evaluate((n) => getComputedStyle(n).backgroundColor),
+  ).toBe("rgb(30, 50, 42)");
+  await page.getByRole("button", { name: "Tillbaka", exact: true }).click();
+  await page.emulateMedia({ colorScheme: "light" });
+  expect(await background()).toBe("rgb(245, 242, 234)");
+  await expect(page.locator(".move-row")).toHaveCount(1);
+});
 test("calm bot pacing, animated moves and cancellation during response delay", async ({
   page,
 }) => {
@@ -209,6 +251,7 @@ test("production service worker controls offline reload and bot play", async ({
 test("capture markers, promotion choice and checkmate restoration", async ({
   page,
 }) => {
+  await page.emulateMedia({ colorScheme: "dark" });
   await page.goto("./");
   const seed = async (pgn: string) => {
     await page.evaluate(
