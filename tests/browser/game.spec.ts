@@ -1,4 +1,95 @@
 import { test, expect } from "@playwright/test";
+test("calm bot pacing, animated moves and cancellation during response delay", async ({
+  page,
+}) => {
+  await page.goto("./");
+  await page.getByRole("button", { name: /Nytt parti/ }).click();
+  await page.locator('input[value="easy"]').check();
+  await page.getByRole("button", { name: "Börja spela" }).click();
+  await page.evaluate(() => {
+    const samples = { human: 0, bot: 0 };
+    Object.assign(window, { pacingSamples: samples });
+    document.addEventListener(
+      "click",
+      (event) => {
+        if (
+          (event.target as HTMLElement).closest('[data-square="e4"]') &&
+          !samples.human
+        )
+          samples.human = performance.now();
+      },
+      { capture: true },
+    );
+    new MutationObserver(() => {
+      const text = document.querySelector("#history")!.textContent!;
+      if (
+        text.includes("e4") &&
+        samples.human &&
+        !text.includes("·") &&
+        !samples.bot
+      )
+        samples.bot = performance.now();
+    }).observe(document.querySelector("#history")!, {
+      childList: true,
+      subtree: true,
+    });
+  });
+  const play = async () => {
+    await page.locator('[data-square="e2"]').click();
+    await page.locator('[data-square="e4"]').click();
+  };
+  await play();
+  await page.waitForTimeout(200);
+  await expect(page.locator(".move-row").first()).toContainText("·");
+  await expect(page.locator("body")).toHaveClass(/thinking/);
+  expect(
+    await page
+      .locator(".sprite")
+      .first()
+      .evaluate((n) => getComputedStyle(n).transitionDuration),
+  ).toBe("0.5s, 0.5s, 0.5s");
+  await expect(page.locator(".move-row").first()).not.toContainText("·");
+  const elapsed = await page.evaluate(() => {
+    const s = (
+      window as unknown as { pacingSamples: { human: number; bot: number } }
+    ).pacingSamples;
+    return s.bot - s.human;
+  });
+  expect(elapsed).toBeGreaterThanOrEqual(700);
+  expect(elapsed).toBeLessThan(2500);
+  expect(
+    await page
+      .locator(".sprite")
+      .evaluateAll((nodes) =>
+        nodes.some((n) =>
+          n.getAnimations().some((a) => a.playState === "running"),
+        ),
+      ),
+  ).toBe(true);
+  await page.getByRole("button", { name: /Ångra drag/ }).click();
+  for (const action of ["undo", "restart"]) {
+    await play();
+    await expect(page.locator("#status")).toHaveText(
+      "Boten förbereder sitt drag…",
+    );
+    if (action === "undo")
+      await page.getByRole("button", { name: /Ångra drag/ }).click();
+    else {
+      await page.getByRole("button", { name: /Nytt parti/ }).click();
+      await page.getByRole("button", { name: "Börja spela" }).click();
+    }
+    await page.waitForTimeout(900);
+    await expect(page.locator(".move-row")).toHaveCount(0);
+    await expect(page.locator("#status")).toHaveText("Din tur");
+  }
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  expect(
+    await page
+      .locator(".sprite")
+      .first()
+      .evaluate((n) => getComputedStyle(n).transitionDuration),
+  ).toBe("0s");
+});
 test("manifest, assets, home link and service worker stay within build base", async ({
   page,
 }) => {

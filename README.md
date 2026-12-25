@@ -67,6 +67,8 @@ Sökningen körs i en separat Vite-bundlad module worker. Vid avbrott termineras
 
 `src/main.ts` äger UI/parti och worker-livscykel, `storage.ts` validerar återställning och `pieces.ts` innehåller originalvektorer. Brädet använder riktiga knappar och separat animerat pjäsöverlägg. Rörelser och slag tonas/animeras; `prefers-reduced-motion` stänger av animationerna. Ingen ramverksruntime behövs.
 
+Lugnare tempo: pjäsrörelser och slag tar **500 ms**. Botens tur är synlig minst **750 ms**, räknat från turens start, så att ditt drag hinner landa före botens rörelse. Redan långsamma sökningar får ingen extra väntan. Med reducerad rörelse stängs både animation och minimipaus av. Ångra/nytt parti avbryter även ett färdigt botsvar som väntar på visning; sökningens watchdog stoppas när svaret är klart.
+
 ## PWA, installation och uppdateringar
 
 Bygget genererar manifest och Workbox-service-worker. HTML, CSS, JS, botworker, manifest och alla ikoner förhandslagras; inga nätverksanrop behövs för att spela efter första lyckade onlineinläsningen. Vänta på **Redo för offline** innan du kopplar från nätet. Första service-worker-installationen kräver anslutning och säker origin.

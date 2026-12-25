@@ -19,6 +19,7 @@ let selected: Square | null = null,
   worker: Worker | null = null,
   generation = 0,
   thinking = false,
+  botReady = false,
   storageFailed = false,
   botFailed = false;
 let sprites = new Map<string, HTMLElement>();
@@ -43,11 +44,17 @@ function save() {
     storageFailed = true;
   }
 }
+let botDelay: ReturnType<typeof setTimeout> | undefined;
+let botWatchdog: ReturnType<typeof setTimeout> | undefined;
 function cancelBot() {
   generation++;
+  clearTimeout(botDelay);
+  clearTimeout(botWatchdog);
+  botDelay = botWatchdog = undefined;
   worker?.terminate();
   worker = null;
   thinking = false;
+  botReady = false;
 }
 function coordinate(square: string) {
   let f = square.charCodeAt(0) - 97,
@@ -66,7 +73,7 @@ function moveSprite(move: Move) {
   if (victim) {
     sprites.delete(captured);
     victim.classList.add("captured");
-    setTimeout(() => victim.remove(), 220);
+    setTimeout(() => victim.remove(), 500);
   }
   const moving = sprites.get(move.from);
   if (moving) {
@@ -102,16 +109,20 @@ function startBot() {
   )
     return;
   thinking = true;
+  botReady = false;
+  const started = performance.now();
+  const minimumTurn = matchMedia("(prefers-reduced-motion: reduce)").matches
+    ? 0
+    : 750;
   const id = ++generation;
   render();
   try {
     worker = new Worker(new URL("./bot.worker.ts", import.meta.url), {
       type: "module",
     });
-    const timer = setTimeout(() => failed(), 3500);
+    botWatchdog = setTimeout(() => failed(), 3500);
     const failed = () => {
       if (id !== generation) return;
-      clearTimeout(timer);
       cancelBot();
       botFailed = true;
       render();
@@ -119,21 +130,33 @@ function startBot() {
     worker.onerror = failed;
     worker.onmessage = ({ data }) => {
       if (id !== generation) return;
-      clearTimeout(timer);
+      clearTimeout(botWatchdog);
+      botWatchdog = undefined;
       worker?.terminate();
       worker = null;
-      thinking = false;
       if (data.error || !data.move) {
+        cancelBot();
         botFailed = true;
         render();
         return;
       }
-      try {
-        commit(data.move);
-      } catch {
-        botFailed = true;
-        render();
-      }
+      botReady = true;
+      render();
+      const finish = () => {
+        if (id !== generation) return;
+        botDelay = undefined;
+        thinking = false;
+        botReady = false;
+        try {
+          commit(data.move);
+        } catch {
+          botFailed = true;
+          render();
+        }
+      };
+      const remaining = minimumTurn - (performance.now() - started);
+      if (remaining > 0) botDelay = setTimeout(finish, remaining);
+      else finish();
     };
     worker.postMessage({ id, pgn: game.pgn(), level: settings.level });
   } catch {
@@ -212,9 +235,11 @@ function render() {
       .querySelector<HTMLElement>(`[data-square="${focus}"]`)
       ?.focus({ preventScroll: true });
   let status = thinking ? "Boten tänker…" : "Din tur";
+  if (botReady) status = "Boten förbereder sitt drag…";
   let detail = "Välj en pjäs och hitta ditt nästa drag.";
   if (thinking)
     detail = `${levelNames[settings.level]} funderar på sitt nästa drag.`;
+  if (botReady) detail = "Strax är det din tur.";
   if (game.isCheck()) {
     status = thinking ? "Boten står i schack" : "Du står i schack";
     detail = "Kungen behöver komma i säkerhet.";
