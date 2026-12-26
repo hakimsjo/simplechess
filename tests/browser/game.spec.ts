@@ -294,7 +294,11 @@ test("difficulty stays visible through new games, cancellation and saved games",
   page,
 }) => {
   await page.goto("./");
-  await expect(page.locator(".difficulty")).toHaveText("SvårighetsgradKlurig");
+  await expect(page.locator("#bot-level")).toHaveText("Svårighetsgrad: Klurig");
+  await expect(page.locator(".difficulty")).toHaveCount(0);
+  await expect(page.locator(".playerline > div").first()).toContainText(
+    "Svårighetsgrad: Klurig",
+  );
   for (const [level, name] of [
     ["easy", "Lugn"],
     ["medium", "Klurig"],
@@ -303,12 +307,16 @@ test("difficulty stays visible through new games, cancellation and saved games",
     await page.getByRole("button", { name: /Nytt parti/ }).click();
     await page.locator(`input[value="${level}"]`).check();
     await page.getByRole("button", { name: "Börja spela" }).click();
-    await expect(page.locator("#bot-level")).toHaveText(name);
+    await expect(page.locator("#bot-level")).toHaveText(
+      `Svårighetsgrad: ${name}`,
+    );
     await page.locator(`[data-square="e2"]`).click();
     await page.locator(`[data-square="e4"]`).click();
     await expect(page.locator(".move-row").first()).not.toContainText("·");
     await page.reload();
-    await expect(page.locator("#bot-level")).toHaveText(name);
+    await expect(page.locator("#bot-level")).toHaveText(
+      `Svårighetsgrad: ${name}`,
+    );
     await expect(page.locator(".move-row")).toHaveCount(1);
     await page.getByRole("button", { name: /Nytt parti/ }).click();
     await expect(page.locator(`input[value="${level}"]`)).toBeChecked();
@@ -316,7 +324,9 @@ test("difficulty stays visible through new games, cancellation and saved games",
       .locator(`input[value="${level === "easy" ? "hard" : "easy"}"]`)
       .check();
     await page.getByRole("button", { name: "Tillbaka", exact: true }).click();
-    await expect(page.locator("#bot-level")).toHaveText(name);
+    await expect(page.locator("#bot-level")).toHaveText(
+      `Svårighetsgrad: ${name}`,
+    );
   }
 });
 
@@ -347,7 +357,7 @@ test("board fits common phone viewports and aside aligns with desktop board", as
       return {
         board: rect(".board-frame"),
         aside: rect("aside"),
-        difficulty: rect(".difficulty"),
+        difficulty: rect("#bot-level"),
         overflow: document.documentElement.scrollWidth > innerWidth,
       };
     });
