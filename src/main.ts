@@ -2,7 +2,9 @@ import { Chess, type Square, type Move, type PieceSymbol } from "chess.js";
 import { registerSW } from "virtual:pwa-register";
 import { svg, pieceName } from "./pieces";
 import { restore, serialize, type Settings } from "./storage";
+import { themes, readTheme, setTheme, initTheme } from "./theme";
 import "./style.css";
+import "./theme-dark.css";
 const $ = <T extends HTMLElement>(id: string) =>
   document.getElementById(id) as T;
 let raw: string | null = null;
@@ -24,7 +26,7 @@ let selected: Square | null = null,
   botFailed = false;
 let sprites = new Map<string, HTMLElement>();
 document.querySelector("#app")!.innerHTML = `
- <header class="topbar"><a class="brand" href="${import.meta.env.BASE_URL}" aria-label="Simplechess, startsida"><span class="brand-icon">♞</span> simplechess<span class="brand-dot">.</span></a><span class="topnote">En stund för nästa drag.</span><span id="connection" class="connection">Lokalt spel</span></header>
+ <header class="topbar"><a class="brand" href="${import.meta.env.BASE_URL}" aria-label="Simplechess, startsida"><span class="brand-icon">♞</span> simplechess<span class="brand-dot">.</span></a><span class="topnote">En stund för nästa drag.</span><div class="topbar-end"><div class="theme-switch" role="radiogroup" aria-label="Utseende">${themes.map((t) => `<button type="button" role="radio" data-theme-choice="${t.value}">${t.label}</button>`).join("")}</div><span id="connection" class="connection">Lokalt spel</span></div></header>
  <main><section class="intro"><span class="eyebrow">DITT DRAG. DIN TAKT.</span><h1>En stund schack.</h1><p>En enkel utmaning. Ett nytt perspektiv.</p></section>
  <div class="game-layout"><section class="play-area" aria-label="Schackparti"><div class="fullscreen-toolbar"><span id="expanded-status" role="status" aria-live="polite"></span><button id="exit-fullscreen" class="secondary">Avsluta helskärm</button></div><div class="playerline"><span class="avatar bot">✦</span><div><strong>Din motspelare</strong><small id="bot-level"></small></div><span class="player-tag" id="bot-color"></span><button id="fullscreen" class="secondary" aria-expanded="false" aria-controls="board">Helskärm</button></div>
  <div class="board-frame"><div id="board" role="group" aria-label="Schackbräde. Välj pjäs och sedan destination. Piltangenter flyttar fokus, Enter väljer."></div><div id="pieces" aria-hidden="true"></div></div>
@@ -36,6 +38,23 @@ document.querySelector("#app")!.innerHTML = `
  </main><footer><span>SIMPLECHESS</span><span>Lite lugn. Lite strategi.</span><span id="offline-state">Förbereder offline…</span></footer>
  <dialog id="settings-dialog"><form id="settings-form"><span class="eyebrow">EN NY BÖRJAN</span><h2>Dags för ett nytt parti?</h2><p>Det nuvarande partiet ersätts när du börjar.</p><fieldset><legend>Du spelar som</legend><label><input type="radio" name="color" value="w"> Vit <small>Du börjar</small></label><label><input type="radio" name="color" value="b"> Svart <small>Boten börjar</small></label></fieldset><fieldset><legend>Välj din utmaning</legend><label><input type="radio" name="level" value="easy"> Lugn <small>En lekfull nybörjare</small></label><label><input type="radio" name="level" value="medium"> Klurig <small>Tänker ett steg längre</small></label><label><input type="radio" name="level" value="hard"> Skarp <small>Söker djupare, upp till 1 s</small></label></fieldset><div class="dialog-actions"><button type="button" class="secondary" id="cancel-settings">Tillbaka</button><button class="primary">Börja spela</button></div></form></dialog>
  <dialog id="promotion-dialog" aria-labelledby="promotion-title"><h2 id="promotion-title">Välj din nya pjäs</h2><p>Bonden har nått sista raden.</p><div id="promotion-options"></div><button class="secondary" id="cancel-promotion">Tillbaka</button></dialog>`;
+function syncTheme() {
+  const current = readTheme();
+  document
+    .querySelectorAll<HTMLButtonElement>("[data-theme-choice]")
+    .forEach((b) =>
+      b.setAttribute("aria-checked", String(b.dataset.themeChoice === current)),
+    );
+}
+document.querySelectorAll<HTMLButtonElement>("[data-theme-choice]").forEach(
+  (b) =>
+    (b.onclick = () => {
+      setTheme(b.dataset.themeChoice as ReturnType<typeof readTheme>);
+      syncTheme();
+    }),
+);
+initTheme();
+syncTheme();
 
 let expanded = false;
 let previousScroll = 0;

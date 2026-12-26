@@ -1,5 +1,5 @@
 :root {
-  color-scheme: light dark;
+  color-scheme: light;
   font-family:
     Inter,
     ui-sans-serif,
@@ -668,132 +668,70 @@ input {
   }
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    background: #14251f;
-    color: #e6eadb;
-    --muted: #acb6a2;
+/* Theme switcher */
+.topbar-end {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+.topbar-end .connection {
+  margin-left: 0;
+}
+.theme-switch {
+  display: inline-flex;
+  padding: 2px;
+  border: 1px solid #dedfd4;
+  border-radius: 999px;
+  background: #ffffff55;
+}
+.theme-switch button {
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: none;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.2;
+}
+.theme-switch button:hover {
+  color: var(--green);
+}
+.theme-switch button[aria-checked="true"] {
+  background: var(--green);
+  color: #f5f2ea;
+}
+@media (max-width: 960px) {
+  .topnote {
+    display: none;
   }
-  .topbar,
-  footer,
-  .help {
-    border-color: #3a5043;
+}
+@media (max-width: 760px) {
+  .topbar-end {
+    gap: 10px;
   }
-  .eyebrow,
-  .intro p,
-  .playerline small,
-  .player-tag,
-  .status-card p,
-  .card-heading > span,
-  .history-note,
-  .help,
-  footer,
-  dialog p,
-  fieldset small,
-  .move-row span:first-child,
-  .empty-history {
-    color: #acb6a2;
+  .topbar-end .connection {
+    display: none;
   }
-  .connection:before {
-    background: #b4cf91;
+  .theme-switch button {
+    padding: 4px 9px;
+    font-size: 11px;
   }
-  .brand-dot {
-    color: #e0b778;
+}
+@media (max-width: 360px) {
+  .topbar {
+    padding: 0 14px;
+    gap: 8px;
   }
-  .avatar {
-    background: #31483a;
-    border-color: #58705a;
-    color: #e6eadb;
+  .brand {
+    font-size: 17px;
   }
-  .avatar.bot {
-    background: #415f49;
-    color: #ecf1dc;
+  .brand-icon {
+    font-size: 24px;
+    margin-right: 4px;
   }
-  .board-frame {
-    box-shadow:
-      0 14px 28px #050e0a66,
-      0 0 0 6px #304236;
-  }
-  .square.light {
-    background: #9bab99;
-    color: #213e2d;
-  }
-  .square.dark {
-    background: #6b806e;
-    color: #f2f5df;
-  }
-  .square.last.light {
-    background: #aaa56b;
-  }
-  .square.last.dark {
-    background: #8d9558;
-  }
-  .square.selected {
-    background: #d3b86c !important;
-    box-shadow: inset 0 0 0 3px #4e482a;
-  }
-  .square.check {
-    background: #ce8271 !important;
-  }
-  .square.legal:after {
-    background: #153a2bb5;
-  }
-  .square.capture:after {
-    border-color: #ffdf97;
-    background: none;
-    box-shadow: inset 0 0 0 1px #463c1a;
-  }
-  .piece.b g {
-    fill: #142b25;
-    stroke: #061b15;
-  }
-  .status-card,
-  dialog {
-    background: #1e322a;
-    color: #e6eadb;
-    border-color: #405748;
-  }
-  .status-rule {
-    background: #405748;
-  }
-  .primary {
-    background: #a4c295;
-    color: #172e20;
-  }
-  .primary:hover {
-    background: #bed6ab;
-  }
-  .secondary {
-    color: #d7e3cb;
-    border-color: #637b60;
-  }
-  .secondary:hover {
-    background: #304a36;
-  }
-  .move-row:nth-child(odd) {
-    background: #253e30;
-  }
-  fieldset label {
-    border-color: #52694f;
-  }
-  fieldset label:has(input:checked) {
-    background: #324e38;
-    border-color: #b1c994;
-  }
-  input {
-    accent-color: #b1ce9b;
-  }
-  #promotion-options button {
-    background: #506747;
-    color: #f1f3e5;
-  }
-  .notice {
-    color: #e7bd7f;
-  }
-  button:focus-visible,
-  summary:focus-visible,
-  a:focus-visible {
-    outline-color: #ffdb85;
+  .theme-switch button {
+    padding: 4px 7px;
+    font-size: 10.5px;
   }
 }
 
@@ -860,9 +798,4 @@ input {
     calc(100dvh - 75px - env(safe-area-inset-top) - env(safe-area-inset-bottom))
   );
   margin: auto;
-}
-@media (prefers-color-scheme: dark) {
-  .board-expanded #app {
-    background: #14251f;
-  }
 }

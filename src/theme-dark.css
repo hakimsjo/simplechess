@@ -1,0 +1,144 @@
+/* Dark palette. Applied when <html data-scheme="dark"> (resolved from the chosen theme). */
+:root[data-scheme="dark"] {
+  color-scheme: dark;
+  & {
+    background: #14251f;
+    color: #e6eadb;
+    --muted: #acb6a2;
+  }
+  .topbar,
+  footer,
+  .help {
+    border-color: #3a5043;
+  }
+  .eyebrow,
+  .intro p,
+  .playerline small,
+  .player-tag,
+  .status-card p,
+  .card-heading > span,
+  .history-note,
+  .help,
+  footer,
+  dialog p,
+  fieldset small,
+  .move-row span:first-child,
+  .empty-history {
+    color: #acb6a2;
+  }
+  .connection:before {
+    background: #b4cf91;
+  }
+  .brand-dot {
+    color: #e0b778;
+  }
+  .avatar {
+    background: #31483a;
+    border-color: #58705a;
+    color: #e6eadb;
+  }
+  .avatar.bot {
+    background: #415f49;
+    color: #ecf1dc;
+  }
+  .board-frame {
+    box-shadow:
+      0 14px 28px #050e0a66,
+      0 0 0 6px #304236;
+  }
+  .square.light {
+    background: #9bab99;
+    color: #213e2d;
+  }
+  .square.dark {
+    background: #6b806e;
+    color: #f2f5df;
+  }
+  .square.last.light {
+    background: #aaa56b;
+  }
+  .square.last.dark {
+    background: #8d9558;
+  }
+  .square.selected {
+    background: #d3b86c !important;
+    box-shadow: inset 0 0 0 3px #4e482a;
+  }
+  .square.check {
+    background: #ce8271 !important;
+  }
+  .square.legal:after {
+    background: #153a2bb5;
+  }
+  .square.capture:after {
+    border-color: #ffdf97;
+    background: none;
+    box-shadow: inset 0 0 0 1px #463c1a;
+  }
+  .piece.b g {
+    fill: #142b25;
+    stroke: #061b15;
+  }
+  .status-card,
+  dialog {
+    background: #1e322a;
+    color: #e6eadb;
+    border-color: #405748;
+  }
+  .status-rule {
+    background: #405748;
+  }
+  .primary {
+    background: #a4c295;
+    color: #172e20;
+  }
+  .primary:hover {
+    background: #bed6ab;
+  }
+  .secondary {
+    color: #d7e3cb;
+    border-color: #637b60;
+  }
+  .secondary:hover {
+    background: #304a36;
+  }
+  .move-row:nth-child(odd) {
+    background: #253e30;
+  }
+  fieldset label {
+    border-color: #52694f;
+  }
+  fieldset label:has(input:checked) {
+    background: #324e38;
+    border-color: #b1c994;
+  }
+  input {
+    accent-color: #b1ce9b;
+  }
+  #promotion-options button {
+    background: #506747;
+    color: #f1f3e5;
+  }
+  .notice {
+    color: #e7bd7f;
+  }
+  button:focus-visible,
+  summary:focus-visible,
+  a:focus-visible {
+    outline-color: #ffdb85;
+  }
+  .theme-switch {
+    border-color: #3a5043;
+    background: #1e322a;
+  }
+  .theme-switch button:hover {
+    color: #e6eadb;
+  }
+  .theme-switch button[aria-checked="true"] {
+    background: #a4c295;
+    color: #172e20;
+  }
+  .board-expanded #app {
+    background: #14251f;
+  }
+}
