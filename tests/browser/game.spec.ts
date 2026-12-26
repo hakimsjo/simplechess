@@ -10,16 +10,9 @@ test("system theme changes live and dark board remains playable", async ({
     );
   expect(await background()).toBe("rgb(245, 242, 234)");
   await page.emulateMedia({ colorScheme: "dark" });
-  expect(await background()).toBe("rgb(20, 37, 31)");
+  await expect.poll(background).toBe("rgb(20, 37, 31)");
   expect(
-    await page.evaluate(
-      () =>
-        Array.from(
-          document.querySelectorAll<HTMLMetaElement>(
-            'meta[name="theme-color"]',
-          ),
-        ).find((n) => matchMedia(n.media).matches)?.content,
-    ),
+    await page.locator('meta[name="theme-color"]').getAttribute("content"),
   ).toBe("#14251f");
   await page.locator('[data-square="e2"]').click();
   await expect(page.locator(".legal")).toHaveCount(2);
@@ -38,8 +31,70 @@ test("system theme changes live and dark board remains playable", async ({
   ).toBe("rgb(30, 50, 42)");
   await page.getByRole("button", { name: "Tillbaka", exact: true }).click();
   await page.emulateMedia({ colorScheme: "light" });
-  expect(await background()).toBe("rgb(245, 242, 234)");
+  await expect.poll(background).toBe("rgb(245, 242, 234)");
   await expect(page.locator(".move-row")).toHaveCount(1);
+});
+test("theme switcher: system default, manual choice, persistence and no overflow", async ({
+  page,
+}, info) => {
+  const prefix = process.env.LIVE_URL
+    ? "live-"
+    : process.env.PAGES_BUILD
+      ? "pages-"
+      : "";
+  const scheme = () =>
+    page.evaluate(() => document.documentElement.dataset.scheme);
+  const bg = () =>
+    page.evaluate(
+      () => getComputedStyle(document.documentElement).backgroundColor,
+    );
+  const meta = () =>
+    page.locator('meta[name="theme-color"]').getAttribute("content");
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.goto("./");
+  await expect(page.getByRole("radio", { name: "System" })).toHaveAttribute(
+    "aria-checked",
+    "true",
+  );
+  expect(await scheme()).toBe("dark");
+  await page.emulateMedia({ colorScheme: "light" });
+  await expect.poll(scheme).toBe("light");
+  expect(await meta()).toBe("#203d36");
+  await page.getByRole("radio", { name: "Mörkt" }).click();
+  expect(await scheme()).toBe("dark");
+  expect(await meta()).toBe("#14251f");
+  expect(await bg()).toBe("rgb(20, 37, 31)");
+  await page.reload();
+  expect(await scheme()).toBe("dark");
+  await expect(page.getByRole("radio", { name: "Mörkt" })).toHaveAttribute(
+    "aria-checked",
+    "true",
+  );
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.getByRole("radio", { name: "Ljust" }).click();
+  expect(await scheme()).toBe("light");
+  await page.reload();
+  expect(await scheme()).toBe("light");
+  await page.screenshot({
+    path: `evidence/${prefix}theme-light-forced-${info.project.name}.png`,
+    fullPage: true,
+  });
+  await page.getByRole("radio", { name: "System" }).click();
+  await expect.poll(scheme).toBe("dark");
+  await page.reload();
+  expect(
+    await page.evaluate(() => localStorage.getItem("simplechess-theme")),
+  ).toBeNull();
+  for (const mode of ["light", "dark"] as const) {
+    await page
+      .getByRole("radio", { name: mode === "light" ? "Ljust" : "Mörkt" })
+      .click();
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    ).toBe(true);
+  }
 });
 test("calm bot pacing, animated moves and cancellation during response delay", async ({
   page,

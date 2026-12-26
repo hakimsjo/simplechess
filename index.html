@@ -7,16 +7,25 @@
       content="width=device-width, initial-scale=1, viewport-fit=cover"
     />
     <meta name="color-scheme" content="light dark" />
-    <meta
-      name="theme-color"
-      content="#203d36"
-      media="(prefers-color-scheme: light)"
-    />
-    <meta
-      name="theme-color"
-      content="#14251f"
-      media="(prefers-color-scheme: dark)"
-    />
+    <meta name="theme-color" content="#203d36" />
+    <script>
+      // Apply the saved theme before first paint (keep in sync with src/theme.ts).
+      (function () {
+        var t = "system";
+        try {
+          t = localStorage.getItem("simplechess-theme") || "system";
+        } catch (e) {}
+        var dark =
+          t === "dark" ||
+          (t !== "light" && matchMedia("(prefers-color-scheme: dark)").matches);
+        var r = document.documentElement;
+        r.dataset.theme = t === "light" || t === "dark" ? t : "system";
+        r.dataset.scheme = dark ? "dark" : "light";
+        document
+          .querySelector('meta[name="theme-color"]')
+          .setAttribute("content", dark ? "#14251f" : "#203d36");
+      })();
+    </script>
     <meta
       name="description"
       content="En stund schack. Spela mot en bot i din egen takt, på mobil och dator."
