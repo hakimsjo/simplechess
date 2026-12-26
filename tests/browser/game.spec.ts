@@ -289,3 +289,85 @@ test("capture markers, promotion choice and checkmate restoration", async ({
   await expect(page.locator('[data-square="e1"]')).toHaveClass(/check/);
   await expect(page.locator(".legal")).toHaveCount(0);
 });
+
+test("difficulty stays visible through new games, cancellation and saved games", async ({
+  page,
+}) => {
+  await page.goto("./");
+  await expect(page.locator(".difficulty")).toHaveText("SvårighetsgradKlurig");
+  for (const [level, name] of [
+    ["easy", "Lugn"],
+    ["medium", "Klurig"],
+    ["hard", "Skarp"],
+  ]) {
+    await page.getByRole("button", { name: /Nytt parti/ }).click();
+    await page.locator(`input[value="${level}"]`).check();
+    await page.getByRole("button", { name: "Börja spela" }).click();
+    await expect(page.locator("#bot-level")).toHaveText(name);
+    await page.locator(`[data-square="e2"]`).click();
+    await page.locator(`[data-square="e4"]`).click();
+    await expect(page.locator(".move-row").first()).not.toContainText("·");
+    await page.reload();
+    await expect(page.locator("#bot-level")).toHaveText(name);
+    await expect(page.locator(".move-row")).toHaveCount(1);
+    await page.getByRole("button", { name: /Nytt parti/ }).click();
+    await expect(page.locator(`input[value="${level}"]`)).toBeChecked();
+    await page
+      .locator(`input[value="${level === "easy" ? "hard" : "easy"}"]`)
+      .check();
+    await page.getByRole("button", { name: "Tillbaka", exact: true }).click();
+    await expect(page.locator("#bot-level")).toHaveText(name);
+  }
+});
+
+test("board fits common phone viewports and aside aligns with desktop board", async ({
+  page,
+}, info) => {
+  await page.emulateMedia({ colorScheme: "light" });
+  await page.goto("./");
+  for (const [width, height] of [
+    [320, 568],
+    [375, 667],
+    [390, 844],
+    [760, 1024],
+    [1024, 768],
+    [1360, 1000],
+  ]) {
+    await page.setViewportSize({ width, height });
+    const layout = await page.evaluate(() => {
+      const rect = (selector: string) => {
+        const r = document.querySelector(selector)!.getBoundingClientRect();
+        return {
+          top: r.top,
+          bottom: r.bottom,
+          width: r.width,
+          height: r.height,
+        };
+      };
+      return {
+        board: rect(".board-frame"),
+        aside: rect("aside"),
+        difficulty: rect(".difficulty"),
+        overflow: document.documentElement.scrollWidth > innerWidth,
+      };
+    });
+    expect(layout.overflow).toBe(false);
+    expect(Math.abs(layout.board.width - layout.board.height)).toBeLessThan(1);
+    if (width <= 390) {
+      expect(layout.board.bottom + 5).toBeLessThanOrEqual(height);
+      expect(layout.difficulty.top).toBeGreaterThan(0);
+      expect(layout.difficulty.bottom).toBeLessThan(layout.board.top);
+    }
+    if (width > 760)
+      expect(Math.abs(layout.aside.top - layout.board.top)).toBeLessThan(1);
+    await info.attach(`layout-${width}x${height}`, {
+      body: JSON.stringify(layout, null, 2),
+      contentType: "application/json",
+    });
+    if ([375, 390, 1360].includes(width))
+      await page.screenshot({
+        path: `evidence/${process.env.PAGES_BUILD ? "pages-" : ""}layout-${info.project.name}-${width}x${height}.png`,
+        fullPage: true,
+      });
+  }
+});

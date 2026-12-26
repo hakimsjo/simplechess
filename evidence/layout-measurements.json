@@ -1,0 +1,230 @@
+[
+  {
+    "viewport": {
+      "width": 320,
+      "height": 568
+    },
+    "board": {
+      "x": 20,
+      "y": 170.796875,
+      "width": 280,
+      "height": 280,
+      "top": 170.796875,
+      "right": 300,
+      "bottom": 450.796875,
+      "left": 20
+    },
+    "aside": {
+      "x": 20,
+      "y": 526.796875,
+      "width": 280,
+      "height": 345.6875,
+      "top": 526.796875,
+      "right": 300,
+      "bottom": 872.484375,
+      "left": 20
+    },
+    "newGame": {
+      "x": 166.5,
+      "y": 640.796875,
+      "width": 111.5,
+      "height": 58,
+      "top": 640.796875,
+      "right": 278,
+      "bottom": 698.796875,
+      "left": 166.5
+    },
+    "difficulty": "Sv\u00e5righetsgradKlurig",
+    "overflow": false
+  },
+  {
+    "viewport": {
+      "width": 375,
+      "height": 667
+    },
+    "board": {
+      "x": 20,
+      "y": 170.796875,
+      "width": 335,
+      "height": 335,
+      "top": 170.796875,
+      "right": 355,
+      "bottom": 505.796875,
+      "left": 20
+    },
+    "aside": {
+      "x": 20,
+      "y": 581.796875,
+      "width": 335,
+      "height": 330.6875,
+      "top": 581.796875,
+      "right": 355,
+      "bottom": 912.484375,
+      "left": 20
+    },
+    "newGame": {
+      "x": 194,
+      "y": 695.796875,
+      "width": 139,
+      "height": 43,
+      "top": 695.796875,
+      "right": 333,
+      "bottom": 738.796875,
+      "left": 194
+    },
+    "difficulty": "Sv\u00e5righetsgradKlurig",
+    "overflow": false
+  },
+  {
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "board": {
+      "x": 20,
+      "y": 170.796875,
+      "width": 350,
+      "height": 350,
+      "top": 170.796875,
+      "right": 370,
+      "bottom": 520.796875,
+      "left": 20
+    },
+    "aside": {
+      "x": 20,
+      "y": 596.796875,
+      "width": 350,
+      "height": 330.6875,
+      "top": 596.796875,
+      "right": 370,
+      "bottom": 927.484375,
+      "left": 20
+    },
+    "newGame": {
+      "x": 201.5,
+      "y": 710.796875,
+      "width": 146.5,
+      "height": 43,
+      "top": 710.796875,
+      "right": 348,
+      "bottom": 753.796875,
+      "left": 201.5
+    },
+    "difficulty": "Sv\u00e5righetsgradKlurig",
+    "overflow": false
+  },
+  {
+    "viewport": {
+      "width": 760,
+      "height": 1024
+    },
+    "board": {
+      "x": 105,
+      "y": 170.796875,
+      "width": 550,
+      "height": 550,
+      "top": 170.796875,
+      "right": 655,
+      "bottom": 720.796875,
+      "left": 105
+    },
+    "aside": {
+      "x": 105,
+      "y": 796.796875,
+      "width": 550,
+      "height": 330.6875,
+      "top": 796.796875,
+      "right": 655,
+      "bottom": 1127.484375,
+      "left": 105
+    },
+    "newGame": {
+      "x": 386.5,
+      "y": 910.796875,
+      "width": 246.5,
+      "height": 43,
+      "top": 910.796875,
+      "right": 633,
+      "bottom": 953.796875,
+      "left": 386.5
+    },
+    "difficulty": "Sv\u00e5righetsgradKlurig",
+    "overflow": false
+  },
+  {
+    "viewport": {
+      "width": 1024,
+      "height": 768
+    },
+    "board": {
+      "x": 42,
+      "y": 344.796875,
+      "width": 610,
+      "height": 610,
+      "top": 344.796875,
+      "right": 652,
+      "bottom": 954.796875,
+      "left": 42
+    },
+    "aside": {
+      "x": 696,
+      "y": 344.796875,
+      "width": 286,
+      "height": 671,
+      "top": 344.796875,
+      "right": 982,
+      "bottom": 1015.796875,
+      "left": 696
+    },
+    "newGame": {
+      "x": 722,
+      "y": 580.796875,
+      "width": 234,
+      "height": 43,
+      "top": 580.796875,
+      "right": 956,
+      "bottom": 623.796875,
+      "left": 722
+    },
+    "difficulty": "Sv\u00e5righetsgradKlurig",
+    "overflow": false
+  },
+  {
+    "viewport": {
+      "width": 1360,
+      "height": 1000
+    },
+    "board": {
+      "x": 172,
+      "y": 353.796875,
+      "width": 580,
+      "height": 580,
+      "top": 353.796875,
+      "right": 752,
+      "bottom": 933.796875,
+      "left": 172
+    },
+    "aside": {
+      "x": 812,
+      "y": 353.796875,
+      "width": 286,
+      "height": 641,
+      "top": 353.796875,
+      "right": 1098,
+      "bottom": 994.796875,
+      "left": 812
+    },
+    "newGame": {
+      "x": 838,
+      "y": 589.796875,
+      "width": 234,
+      "height": 43,
+      "top": 589.796875,
+      "right": 1072,
+      "bottom": 632.796875,
+      "left": 838
+    },
+    "difficulty": "Sv\u00e5righetsgradKlurig",
+    "overflow": false
+  }
+]
