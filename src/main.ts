@@ -28,7 +28,7 @@ let sprites = new Map<string, HTMLElement>();
 document.querySelector("#app")!.innerHTML = `
  <header class="topbar"><a class="brand" href="${import.meta.env.BASE_URL}" aria-label="Simplechess, startsida"><span class="brand-icon">♞</span> simplechess<span class="brand-dot">.</span></a><span class="topnote">En stund för nästa drag.</span><div class="topbar-end"><div class="theme-switch" role="radiogroup" aria-label="Utseende">${themes.map((t) => `<button type="button" role="radio" data-theme-choice="${t.value}">${t.label}</button>`).join("")}</div><span id="connection" class="connection">Lokalt spel</span></div></header>
  <main><section class="intro"><span class="eyebrow">DITT DRAG. DIN TAKT.</span><h1>En stund schack.</h1><p>En enkel utmaning. Ett nytt perspektiv.</p></section>
- <div class="game-layout"><section class="play-area" aria-label="Schackparti"><div class="playerline"><span class="avatar bot">✦</span><div><strong>Din motspelare</strong><small id="bot-level"></small></div><span class="player-tag" id="bot-color"></span></div>
+ <div class="game-layout"><section class="play-area" aria-label="Schackparti"><div class="fullscreen-toolbar"><span id="expanded-status" role="status" aria-live="polite"></span><button id="exit-fullscreen" class="secondary">Avsluta helskärm</button></div><div class="playerline"><span class="avatar bot">✦</span><div><strong>Din motspelare</strong><small id="bot-level"></small></div><span class="player-tag" id="bot-color"></span><button id="fullscreen" class="secondary" aria-expanded="false" aria-controls="board">Helskärm</button></div>
  <div class="board-frame"><div id="board" role="group" aria-label="Schackbräde. Välj pjäs och sedan destination. Piltangenter flyttar fokus, Enter väljer."></div><div id="pieces" aria-hidden="true"></div></div>
  <div class="playerline bottom"><span class="avatar">H</span><div><strong>Du</strong><small id="your-color"></small></div><span class="player-tag">I din egen takt</span></div></section>
  <aside><section class="status-card"><div class="eyebrow" id="turn-label">PARTIET</div><h2 id="status" role="status" aria-live="polite"></h2><p id="status-detail"></p><div class="status-rule"></div><button id="undo" class="secondary">↶ &nbsp; Ångra drag</button><button id="new" class="primary">Nytt parti <span>↗</span></button></section>
@@ -55,6 +55,66 @@ document.querySelectorAll<HTMLButtonElement>("[data-theme-choice]").forEach(
 );
 initTheme();
 syncTheme();
+
+let expanded = false;
+let previousScroll = 0;
+function setExpanded(value: boolean) {
+  if (expanded === value) return;
+  expanded = value;
+  document.body.classList.toggle("board-expanded", value);
+  $("fullscreen").setAttribute("aria-expanded", String(value));
+  if (value) {
+    previousScroll = scrollY;
+    $("exit-fullscreen").focus({ preventScroll: true });
+  } else {
+    $("fullscreen").focus({ preventScroll: true });
+    scrollTo(0, previousScroll);
+  }
+}
+async function exitExpanded() {
+  setExpanded(false);
+  if (document.fullscreenElement) {
+    try {
+      await document.exitFullscreen();
+    } catch {
+      /* CSS exit still works. */
+    }
+  }
+}
+$("fullscreen").onclick = async () => {
+  setExpanded(true);
+  try {
+    await $("app").requestFullscreen?.();
+    // The user may have exited while the native request was pending.
+    if (!expanded && document.fullscreenElement)
+      await document.exitFullscreen();
+  } catch {
+    /* Keep the same playable CSS fallback when native entry is rejected. */
+  }
+};
+$("exit-fullscreen").onclick = () => void exitExpanded();
+document.addEventListener("fullscreenchange", () => {
+  if (!document.fullscreenElement) setExpanded(false);
+});
+document.addEventListener("keydown", (event) => {
+  if (!expanded || document.querySelector("dialog[open]")) return;
+  if (event.key === "Escape") {
+    event.preventDefault();
+    void exitExpanded();
+  }
+  if (event.key === "Tab") {
+    const controls = [
+      $("exit-fullscreen"),
+      document.querySelector<HTMLElement>('#board [tabindex="0"]')!,
+    ];
+    const index = controls.indexOf(document.activeElement as HTMLElement);
+    event.preventDefault();
+    controls[
+      (index + (event.shiftKey ? -1 : 1) + controls.length) % controls.length
+    ].focus();
+  }
+});
+
 const levelNames = { easy: "Lugn", medium: "Klurig", hard: "Skarp" };
 function save() {
   try {
@@ -284,6 +344,7 @@ function render() {
     detail = "Ångra eller börja ett nytt parti för att fortsätta.";
   }
   $("status").textContent = status;
+  $("expanded-status").textContent = status;
   $("status-detail").textContent = detail;
   $("turn-label").textContent = game.isGameOver()
     ? "PARTIET ÄR AVSLUTAT"

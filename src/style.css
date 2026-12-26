@@ -734,3 +734,68 @@ input {
     font-size: 10.5px;
   }
 }
+
+.fullscreen-toolbar {
+  display: none;
+}
+#fullscreen {
+  padding: 8px 10px;
+}
+.board-expanded {
+  overflow: hidden;
+}
+.board-expanded #app {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  background: #f5f2ea;
+  padding: max(8px, env(safe-area-inset-top))
+    max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom))
+    max(8px, env(safe-area-inset-left));
+  height: 100dvh;
+}
+.board-expanded .topbar,
+.board-expanded .intro,
+.board-expanded footer,
+.board-expanded aside,
+.board-expanded .playerline {
+  display: none;
+}
+.board-expanded main {
+  padding: 0;
+  max-width: none;
+  height: 100%;
+}
+.board-expanded .game-layout {
+  display: block;
+  max-width: none;
+  height: 100%;
+  margin: 0;
+}
+.board-expanded .play-area {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  height: 100%;
+  gap: 8px;
+}
+.board-expanded .fullscreen-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  flex: 0 0 auto;
+  min-height: 43px;
+}
+#expanded-status {
+  font-size: 13px;
+}
+.board-expanded .board-frame {
+  flex: 0 0 auto;
+  width: min(
+    100%,
+    calc(100dvh - 75px - env(safe-area-inset-top) - env(safe-area-inset-bottom))
+  );
+  margin: auto;
+}

@@ -138,4 +138,7 @@
     background: #a4c295;
     color: #172e20;
   }
+  .board-expanded #app {
+    background: #14251f;
+  }
 }

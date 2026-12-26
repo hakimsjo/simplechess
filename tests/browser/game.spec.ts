@@ -1,4 +1,107 @@
 import { test, expect } from "@playwright/test";
+test("expanded board fallback fits viewports, restores focus and keeps promotion and game", async ({
+  page,
+}, info) => {
+  await page.addInitScript(() => {
+    HTMLElement.prototype.requestFullscreen = () =>
+      Promise.reject(new Error("unavailable"));
+  });
+  await page.goto("./");
+  await page.evaluate(() =>
+    localStorage.setItem(
+      "simplechess",
+      JSON.stringify({
+        version: 1,
+        pgn: "1. a4 h5 2. a5 h4 3. a6 h3 4. axb7 hxg2",
+        settings: { color: "w", level: "hard" },
+      }),
+    ),
+  );
+  await page.reload();
+  const saved = await page.evaluate(() => localStorage.getItem("simplechess"));
+  await page.getByRole("button", { name: "Helskärm", exact: true }).click();
+  await expect(page.locator("#exit-fullscreen")).toBeFocused();
+  for (const [width, height] of [
+    [375, 667],
+    [844, 390],
+    [1360, 1000],
+  ]) {
+    await page.setViewportSize({ width, height });
+    const r = await page.locator(".board-frame").boundingBox();
+    expect(r!.x).toBeGreaterThanOrEqual(0);
+    expect(r!.y).toBeGreaterThanOrEqual(0);
+    expect(r!.x + r!.width).toBeLessThanOrEqual(width);
+    expect(r!.y + r!.height).toBeLessThanOrEqual(height);
+    expect(Math.abs(r!.width - r!.height)).toBeLessThan(1);
+    await page.screenshot({
+      path: `evidence/fullscreen-${info.project.name}-${width}x${height}.png`,
+    });
+  }
+  expect(await page.evaluate(() => localStorage.getItem("simplechess"))).toBe(
+    saved,
+  );
+  await page.locator('[data-square="b7"]').click();
+  await page.locator('[data-square="a8"]').click();
+  await expect(page.locator("#promotion-dialog")).toBeVisible();
+  await page.getByRole("button", { name: "springare", exact: true }).click();
+  await expect(page.locator('[data-square="a8"]')).toHaveAttribute(
+    "aria-label",
+    /vit springare/,
+  );
+  await page.locator("#exit-fullscreen").click();
+  await expect(page.locator("#fullscreen")).toBeFocused();
+  await expect(page.locator("#bot-level")).toHaveText("Svårighetsgrad: Skarp");
+  await page.locator("#fullscreen").click();
+  await page.keyboard.press("Escape");
+  await expect(page.locator("body")).not.toHaveClass(/board-expanded/);
+  await page.reload();
+  await expect(page.locator('[data-square="a8"]')).toHaveAttribute(
+    "aria-label",
+    /vit springare/,
+  );
+});
+test("fullscreen board follows the chosen theme", async ({ page }, info) => {
+  await page.addInitScript(() => {
+    HTMLElement.prototype.requestFullscreen = () =>
+      Promise.reject(new Error("unavailable"));
+  });
+  const prefix = process.env.PAGES_BUILD ? "pages-" : "";
+  await page.emulateMedia({ colorScheme: "light" });
+  await page.goto("./");
+  await page.getByRole("radio", { name: "Mörkt" }).click();
+  await page.getByRole("button", { name: "Helskärm", exact: true }).click();
+  const backdrop = () =>
+    page.locator("#app").evaluate((n) => getComputedStyle(n).backgroundColor);
+  expect(await backdrop()).toBe("rgb(20, 37, 31)");
+  await expect(page.locator("#exit-fullscreen")).toBeVisible();
+  await page.screenshot({
+    path: `evidence/${prefix}theme-dark-fullscreen-${info.project.name}.png`,
+  });
+  await page.locator("#exit-fullscreen").click();
+  await page.getByRole("radio", { name: "Ljust" }).click();
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.getByRole("button", { name: "Helskärm", exact: true }).click();
+  expect(await backdrop()).toBe("rgb(245, 242, 234)");
+  await page.screenshot({
+    path: `evidence/${prefix}theme-light-fullscreen-${info.project.name}.png`,
+  });
+});
+test("native fullscreen exits synchronize the board toggle", async ({
+  page,
+}) => {
+  await page.goto("./");
+  await page.locator("#fullscreen").click();
+  await expect(page.locator("body")).toHaveClass(/board-expanded/);
+  const native = await page.evaluate(() => !!document.fullscreenElement);
+  if (native) await page.evaluate(() => document.exitFullscreen());
+  else await page.locator("#exit-fullscreen").click();
+  await expect(page.locator("body")).not.toHaveClass(/board-expanded/);
+  await expect(page.locator("#fullscreen")).toHaveAttribute(
+    "aria-expanded",
+    "false",
+  );
+  await expect(page.locator("#fullscreen")).toBeFocused();
+});
 test("system theme changes live and dark board remains playable", async ({
   page,
 }, info) => {
