@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "description": "Ett enkelt och snyggt schackspel som PWA för mobil och dator.",
   "scripts": {
-    "test": "vitest run tests/chess.test.ts",
+    "test": "vitest run tests/chess.test.ts tests/i18n.test.ts",
     "dev": "vite",
     "build": "tsc && vite build",
     "preview": "vite preview",

@@ -418,20 +418,6 @@ h1 {
   color: #936638;
   line-height: 1.5;
 }
-footer {
-  max-width: 1016px;
-  margin: 20px auto 0;
-  padding: 24px 0 28px;
-  border-top: 1px solid #dedfd4;
-  display: flex;
-  justify-content: space-between;
-  color: #929b88;
-  font-size: 10px;
-}
-footer span:first-child {
-  letter-spacing: 2px;
-  font-size: 9px;
-}
 dialog {
   border: 1px solid #d7ddcb;
   border-radius: 17px;
@@ -640,14 +626,6 @@ input {
   .help {
     margin-top: 16px;
   }
-  footer {
-    margin: 15px 20px 0;
-    padding: 18px 0;
-    font-size: 9px;
-  }
-  footer span:nth-child(2) {
-    display: none;
-  }
   .rank,
   .file {
     font-size: 9px;
@@ -756,7 +734,6 @@ input {
 }
 .board-expanded .topbar,
 .board-expanded .intro,
-.board-expanded footer,
 .board-expanded aside,
 .board-expanded .playerline {
   display: none;
@@ -798,4 +775,58 @@ input {
     calc(100dvh - 75px - env(safe-area-inset-top) - env(safe-area-inset-bottom))
   );
   margin: auto;
+}
+
+/* Language preference shares the compact header controls. */
+.language-choice {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.language-choice select {
+  max-width: 90px;
+  padding: 5px 6px;
+  border: 1px solid #dedfd4;
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+@media (max-width: 1100px) {
+  .topnote {
+    display: none;
+  }
+  .topbar-end {
+    gap: 10px;
+  }
+}
+@media (max-width: 760px) {
+  .language-choice > span {
+    display: none;
+  }
+  .topbar-end {
+    gap: 6px;
+  }
+  .language-choice select {
+    max-width: 76px;
+    font-size: 11px;
+  }
+}
+@media (max-width: 420px) {
+  .topbar {
+    flex-wrap: wrap;
+    height: auto;
+    min-height: 65px;
+    padding-block: 8px;
+    gap: 8px;
+  }
+  .topbar-end {
+    gap: 5px;
+  }
+  .theme-switch button {
+    padding: 4px 6px;
+    font-size: 10.5px;
+  }
 }

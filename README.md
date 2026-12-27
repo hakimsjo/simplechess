@@ -75,7 +75,9 @@ Mörka skärmbilder: `evidence/live-dark-desktop.png` och `evidence/live-dark-ph
 
 ## PWA, installation och uppdateringar
 
-Bygget genererar manifest och Workbox-service-worker. HTML, CSS, JS, botworker, manifest och alla ikoner förhandslagras; inga nätverksanrop behövs för att spela efter första lyckade onlineinläsningen. Vänta på **Redo för offline** innan du kopplar från nätet. Första service-worker-installationen kräver anslutning och säker origin.
+Bygget genererar svenska och engelska manifest och Workbox-service-worker. HTML, CSS, JS, botworker, manifest och alla ikoner förhandslagras; inga nätverksanrop behövs för att spela efter första lyckade onlineinläsningen och slutförd service-worker-installation. Första service-worker-installationen kräver anslutning och säker origin. Sidfoten med offlineindikator har tagits bort; offlinestöd och uppdateringsknappen fungerar som tidigare.
+
+Språk väljs i sidhuvudet: **Svenska / English**. Svenska är standard. Valet sparas separat i `simplechess-language` och ändrar inte det sparade partiet, färgen, svårighetsgraden eller temat. Bytet sker direkt utan omladdning och omfattar spelmeddelanden, dialoger, hjälp, tillgänglighetsetiketter, sidtitel och installationsmanifest. Om lagring blockeras gäller valet för den öppna fliken och en översatt varning visas. Båda språken fungerar offline; draghistoriken använder samma standardiserade schacknotation (SAN) på båda språken. Ett redan installerat appnamn hanteras av operativsystemet och kan kräva ominstallation för att följa manifestets nya språk.
 
 - Chrome/Edge: använd installationsikonen/menyn eller appens installationsknapp när webbläsaren erbjuder den.
 - iPhone/iPad: öppna i Safari → Dela → Lägg till på hemskärmen.
