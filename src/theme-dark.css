@@ -7,7 +7,6 @@
     --muted: #acb6a2;
   }
   .topbar,
-  footer,
   .help {
     border-color: #3a5043;
   }
@@ -19,7 +18,6 @@
   .card-heading > span,
   .history-note,
   .help,
-  footer,
   dialog p,
   fieldset small,
   .move-row span:first-child,

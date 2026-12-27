@@ -3,6 +3,14 @@ import { registerSW } from "virtual:pwa-register";
 import { svg, pieceName } from "./pieces";
 import { restore, serialize, type Settings } from "./storage";
 import { themes, readTheme, setTheme, initTheme } from "./theme";
+import {
+  bindStaticTranslations,
+  readLanguage,
+  persistLanguage,
+  translate,
+  type Language,
+  type Message,
+} from "./i18n";
 import "./style.css";
 import "./theme-dark.css";
 const $ = <T extends HTMLElement>(id: string) =>
@@ -25,6 +33,10 @@ let selected: Square | null = null,
   storageFailed = false,
   botFailed = false;
 let sprites = new Map<string, HTMLElement>();
+let language = readLanguage();
+let languageStorageFailed = false;
+const t = (message: Message, values?: Record<string, string | number>) =>
+  translate(language, message, values);
 document.querySelector("#app")!.innerHTML = `
  <header class="topbar"><a class="brand" href="${import.meta.env.BASE_URL}" aria-label="Simplechess, startsida"><span class="brand-icon">♞</span> simplechess<span class="brand-dot">.</span></a><span class="topnote">En stund för nästa drag.</span><div class="topbar-end"><div class="theme-switch" role="radiogroup" aria-label="Utseende">${themes.map((t) => `<button type="button" role="radio" data-theme-choice="${t.value}">${t.label}</button>`).join("")}</div><span id="connection" class="connection">Lokalt spel</span></div></header>
  <main><section class="intro"><span class="eyebrow">DITT DRAG. DIN TAKT.</span><h1>En stund schack.</h1><p>En enkel utmaning. Ett nytt perspektiv.</p></section>
@@ -35,9 +47,44 @@ document.querySelector("#app")!.innerHTML = `
  <section class="moves-card"><div class="card-heading"><h3>Drag för drag</h3><span id="move-count">0 drag</span></div><div id="history" aria-label="Draghistorik"></div><p class="history-note">Små steg. Stora möjligheter.</p></section>
  <details class="help"><summary>Så spelar du & installerar</summary><p>Tryck på en pjäs och sedan på en markerad ruta. Prickar visar möjliga drag, ringar visar slag. Använd även Tab, piltangenter och Enter. Escape avmarkerar.</p><p id="install-help"></p><button id="install" class="secondary" hidden>Installera appen</button><p>Partiet sparas på den här enheten. Offline fungerar efter första inläsningen över HTTPS eller localhost. Ångra tar tillbaka ditt senaste drag och botens svar.</p></details>
  <p id="notice" class="notice" role="status"></p><button id="update" class="secondary" hidden>Uppdatering klar · spara och ladda om</button></aside></div>
- </main><footer><span>SIMPLECHESS</span><span>Lite lugn. Lite strategi.</span><span id="offline-state">Förbereder offline…</span></footer>
+ </main>
  <dialog id="settings-dialog"><form id="settings-form"><span class="eyebrow">EN NY BÖRJAN</span><h2>Dags för ett nytt parti?</h2><p>Det nuvarande partiet ersätts när du börjar.</p><fieldset><legend>Du spelar som</legend><label><input type="radio" name="color" value="w"> Vit <small>Du börjar</small></label><label><input type="radio" name="color" value="b"> Svart <small>Boten börjar</small></label></fieldset><fieldset><legend>Välj din utmaning</legend><label><input type="radio" name="level" value="easy"> Lugn <small>En lekfull nybörjare</small></label><label><input type="radio" name="level" value="medium"> Klurig <small>Tänker ett steg längre</small></label><label><input type="radio" name="level" value="hard"> Skarp <small>Söker djupare, upp till 1 s</small></label></fieldset><div class="dialog-actions"><button type="button" class="secondary" id="cancel-settings">Tillbaka</button><button class="primary">Börja spela</button></div></form></dialog>
  <dialog id="promotion-dialog" aria-labelledby="promotion-title"><h2 id="promotion-title">Välj din nya pjäs</h2><p>Bonden har nått sista raden.</p><div id="promotion-options"></div><button class="secondary" id="cancel-promotion">Tillbaka</button></dialog>`;
+const languageControl = document.createElement("label");
+languageControl.className = "language-choice";
+languageControl.innerHTML = `<span>Språk</span><select id="language" aria-label="Språk"><option value="sv" lang="sv">Svenska</option><option value="en" lang="en">English</option></select>`;
+document.querySelector(".topbar-end")!.prepend(languageControl);
+// Keep the decorative undo arrow separate from its translatable label.
+$("undo").innerHTML = '<span aria-hidden="true">↶ &nbsp;</span> Ångra drag';
+const translateStatic = bindStaticTranslations($("app"));
+function syncLanguage() {
+  document.documentElement.lang = language;
+  translateStatic(language);
+  ($("language") as HTMLSelectElement).value = language;
+  document.title = t("Simplechess · En stund schack");
+  document
+    .querySelector('meta[name="description"]')!
+    .setAttribute(
+      "content",
+      t(
+        "En stund schack. Spela mot en bot i din egen takt, på mobil och dator.",
+      ),
+    );
+  document
+    .querySelector('link[rel="manifest"]')
+    ?.setAttribute(
+      "href",
+      `${import.meta.env.BASE_URL}${language === "en" ? "manifest-en.webmanifest" : "manifest.webmanifest"}`,
+    );
+  updateInstallHelp();
+  connection();
+}
+$("language").onchange = () => {
+  language = ($("language") as HTMLSelectElement).value as Language;
+  languageStorageFailed = !persistLanguage(language);
+  syncLanguage();
+  render();
+};
 function syncTheme() {
   const current = readTheme();
   document
@@ -115,7 +162,7 @@ document.addEventListener("keydown", (event) => {
   }
 });
 
-const levelNames = { easy: "Lugn", medium: "Klurig", hard: "Skarp" };
+const levelNames = { easy: "Lugn", medium: "Klurig", hard: "Skarp" } as const;
 function save() {
   try {
     localStorage.setItem("simplechess", serialize(game, settings));
@@ -257,7 +304,7 @@ function activate(square: Square) {
       $("promotion-options").innerHTML = options
         .map(
           (m) =>
-            `<button data-promotion="${m.promotion}" aria-label="${pieceName[m.promotion!]}">${svg(m.promotion!, settings.color)}<span>${pieceName[m.promotion!]}</span></button>`,
+            `<button data-promotion="${m.promotion}" aria-label="${t(pieceName[m.promotion!])}">${svg(m.promotion!, settings.color)}<span>${t(pieceName[m.promotion!])}</span></button>`,
         )
         .join("");
       ($("promotion-dialog") as HTMLDialogElement).showModal();
@@ -283,7 +330,7 @@ function render() {
         p = game.get(square),
         legal = moves.find((m) => m.to === square),
         check = p?.type === "k" && p.color === game.turn() && game.isCheck();
-      html += `<button data-square="${square}" class="square ${(row + col) % 2 ? "dark" : "light"} ${selected === square ? "selected" : ""} ${last && (last.from === square || last.to === square) ? "last" : ""} ${check ? "check" : ""} ${legal ? (legal.captured ? "legal capture" : "legal") : ""}" aria-label="${square}${p ? `, ${p.color === "w" ? "vit" : "svart"} ${pieceName[p.type]}` : ", tom"}${legal ? ", möjligt drag" : ""}${check ? ", schack" : ""}" aria-pressed="${selected === square}" tabindex="${focus ? (focus === square ? "0" : "-1") : row === 7 && col === 0 ? "0" : "-1"}">${col === 0 ? `<span class="rank">${ranks[row]}</span>` : ""}${row === 7 ? `<span class="file">${files[col]}</span>` : ""}</button>`;
+      html += `<button data-square="${square}" class="square ${(row + col) % 2 ? "dark" : "light"} ${selected === square ? "selected" : ""} ${last && (last.from === square || last.to === square) ? "last" : ""} ${check ? "check" : ""} ${legal ? (legal.captured ? "legal capture" : "legal") : ""}" aria-label="${square}${p ? `, ${p.color === "w" ? t("vit") : t("svart")} ${t(pieceName[p.type])}` : `, ${t("tom")}`}${legal ? `, ${t("möjligt drag")}` : ""}${check ? `, ${t("schack")}` : ""}" aria-pressed="${selected === square}" tabindex="${focus ? (focus === square ? "0" : "-1") : row === 7 && col === 0 ? "0" : "-1"}">${col === 0 ? `<span class="rank">${ranks[row]}</span>` : ""}${row === 7 ? `<span class="file">${files[col]}</span>` : ""}</button>`;
     }
   $("board").innerHTML = html;
   for (const [sq, node] of sprites)
@@ -313,64 +360,73 @@ function render() {
     document
       .querySelector<HTMLElement>(`[data-square="${focus}"]`)
       ?.focus({ preventScroll: true });
-  let status = thinking ? "Boten tänker…" : "Din tur";
-  if (botReady) status = "Boten förbereder sitt drag…";
-  let detail = "Välj en pjäs och hitta ditt nästa drag.";
+  let status = thinking ? t("Boten tänker…") : t("Din tur");
+  if (botReady) status = t("Boten förbereder sitt drag…");
+  let detail = t("Välj en pjäs och hitta ditt nästa drag.");
   if (thinking)
-    detail = `${levelNames[settings.level]} funderar på sitt nästa drag.`;
-  if (botReady) detail = "Strax är det din tur.";
+    detail = t("{level} funderar på sitt nästa drag.", {
+      level: t(levelNames[settings.level]),
+    });
+  if (botReady) detail = t("Strax är det din tur.");
   if (game.isCheck()) {
-    status = thinking ? "Boten står i schack" : "Du står i schack";
-    detail = "Kungen behöver komma i säkerhet.";
+    status = thinking ? t("Boten står i schack") : t("Du står i schack");
+    detail = t("Kungen behöver komma i säkerhet.");
   }
   if (game.isGameOver()) {
     status = game.isCheckmate()
       ? game.turn() === settings.color
-        ? "Schackmatt. Bra kämpat!"
-        : "Schackmatt. Du vann!"
-      : "Remi";
+        ? t("Schackmatt. Bra kämpat!")
+        : t("Schackmatt. Du vann!")
+      : t("Remi");
     detail = game.isCheckmate()
-      ? "Ett avslutat parti. En ny möjlighet väntar."
+      ? t("Ett avslutat parti. En ny möjlighet väntar.")
       : game.isStalemate()
-        ? "Patt – inga lagliga drag."
+        ? t("Patt – inga lagliga drag.")
         : game.isThreefoldRepetition()
-          ? "Samma ställning tre gånger."
+          ? t("Samma ställning tre gånger.")
           : game.isInsufficientMaterial()
-            ? "Otillräckligt material för matt."
-            : "50 drag utan bondedrag eller slag.";
+            ? t("Otillräckligt material för matt.")
+            : t("50 drag utan bondedrag eller slag.");
   }
   if (botFailed) {
-    status = "Boten behöver en omstart";
-    detail = "Ångra eller börja ett nytt parti för att fortsätta.";
+    status = t("Boten behöver en omstart");
+    detail = t("Ångra eller börja ett nytt parti för att fortsätta.");
   }
   $("status").textContent = status;
   $("expanded-status").textContent = status;
   $("status-detail").textContent = detail;
   $("turn-label").textContent = game.isGameOver()
-    ? "PARTIET ÄR AVSLUTAT"
+    ? t("PARTIET ÄR AVSLUTAT")
     : thinking
-      ? "MOTSPELARENS TUR"
-      : "BRÄDET ÄR DITT";
-  $("bot-level").textContent = `Svårighetsgrad: ${levelNames[settings.level]}`;
-  $("bot-color").textContent = settings.color === "w" ? "Svart" : "Vit";
+      ? t("MOTSPELARENS TUR")
+      : t("BRÄDET ÄR DITT");
+  $("bot-level").textContent = t("Svårighetsgrad: {level}", {
+    level: t(levelNames[settings.level]),
+  });
+  $("bot-color").textContent = settings.color === "w" ? t("Svart") : t("Vit");
   $("your-color").textContent =
-    settings.color === "w" ? "Vita pjäser · Du börjar" : "Svarta pjäser";
+    settings.color === "w" ? t("Vita pjäser · Du börjar") : t("Svarta pjäser");
   ($("undo") as HTMLButtonElement).disabled = game.history().length === 0;
   const history = game.history();
-  $("move-count").textContent = `${Math.ceil(history.length / 2)} drag`;
+  $("move-count").textContent =
+    history.length <= 2 && history.length > 0
+      ? t("1 drag")
+      : t("{count} drag", { count: Math.ceil(history.length / 2) });
   $("history").innerHTML = history.length
     ? Array.from(
         { length: Math.ceil(history.length / 2) },
         (_, i) =>
           `<div class="move-row"><span>${i + 1}.</span><span>${history[i * 2]}</span><span>${history[i * 2 + 1] ?? "·"}</span></div>`,
       ).join("")
-    : '<div class="empty-history"><span>♙</span><p>Varje parti börjar <br>med ett första drag.</p></div>';
+    : `<div class="empty-history"><span>♙</span><p>${t("Varje parti börjar")} <br>${t("med ett första drag.")}</p></div>`;
   $("history").scrollTop = $("history").scrollHeight;
   $("notice").textContent = storageFailed
-    ? "Webbläsaren kan inte spara partiet. Håll fliken öppen."
-    : restored.invalid
-      ? "Det sparade partiet kunde inte läsas. Ett nytt parti har skapats."
-      : "";
+    ? t("Webbläsaren kan inte spara partiet. Håll fliken öppen.")
+    : languageStorageFailed
+      ? t("Språkvalet kunde inte sparas. Det gäller tills fliken stängs.")
+      : restored.invalid
+        ? t("Det sparade partiet kunde inte läsas. Ett nytt parti har skapats.")
+        : "";
   document.body.classList.toggle("thinking", thinking);
 }
 $("board").onclick = (e) => {
@@ -474,30 +530,28 @@ $("install").onclick = async () => {
   installEvent = null;
   $("install").hidden = true;
 };
-$("install-help").textContent = /iPad|iPhone|iPod/.test(navigator.userAgent)
-  ? "På iPhone/iPad: öppna i Safari, tryck på Dela och välj Lägg till på hemskärmen."
-  : "Installera via webbläsarens appikon eller meny (Chrome/Edge). På Mac kan Safari använda Arkiv → Lägg till i Dock. Firefox: skapa ett bokmärke.";
+function updateInstallHelp() {
+  $("install-help").textContent = /iPad|iPhone|iPod/.test(navigator.userAgent)
+    ? t(
+        "På iPhone/iPad: öppna i Safari, tryck på Dela och välj Lägg till på hemskärmen.",
+      )
+    : t(
+        "Installera via webbläsarens appikon eller meny (Chrome/Edge). På Mac kan Safari använda Arkiv → Lägg till i Dock. Firefox: skapa ett bokmärke.",
+      );
+}
 function connection() {
   $("connection").textContent = navigator.onLine
-    ? "Bara du & brädet"
-    : "Offline · spela vidare";
+    ? t("Bara du & brädet")
+    : t("Offline · spela vidare");
 }
 window.addEventListener("online", connection);
 window.addEventListener("offline", connection);
 connection();
 const updateSW = registerSW({
-  onOfflineReady() {
-    $("offline-state").textContent = "Redo för offline";
-  },
   onNeedRefresh() {
     $("update").hidden = false;
   },
-  onRegisterError() {
-    $("offline-state").textContent = "Offline kräver HTTPS / localhost";
-  },
   onRegisteredSW(_url, registration) {
-    if (registration?.active)
-      $("offline-state").textContent = "Redo för offline";
     if (registration)
       setInterval(() => {
         if (navigator.onLine) void registration.update();
@@ -508,7 +562,6 @@ $("update").onclick = () => {
   save();
   if (!storageFailed) void updateSW(true);
 };
-if (!window.isSecureContext)
-  $("offline-state").textContent = "PWA kräver HTTPS / localhost";
+syncLanguage();
 render();
 startBot();

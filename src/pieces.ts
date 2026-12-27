@@ -8,14 +8,14 @@ const shapes: Record<PieceSymbol, string> = {
   q: '<path d="m16 20 6 6 8-12 8 12 6-6-5 22H21zM18 44h24l3 6H15z"/><circle cx="15" cy="17" r="3"/><circle cx="30" cy="10" r="3"/><circle cx="45" cy="17" r="3"/>',
   k: '<path d="M27 8h6v5h5v5h-5v7h-6v-7h-5v-5h5zM21 25q9-7 18 0l-3 17H24zM19 44h22l3 6H16z"/>',
 };
-export const pieceName: Record<PieceSymbol, string> = {
+export const pieceName = {
   p: "bonde",
   r: "torn",
   n: "springare",
   b: "löpare",
   q: "dam",
   k: "kung",
-};
+} as const satisfies Record<PieceSymbol, string>;
 export function svg(type: PieceSymbol, color: Color) {
   return `<svg viewBox="0 0 60 60" aria-hidden="true" class="piece ${color}"><g fill="${color === "w" ? "#fffcf2" : "#243b35"}" stroke="${color === "w" ? "#455b51" : "#0f2722"}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">${shapes[type]}</g></svg>`;
 }
